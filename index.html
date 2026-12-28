@@ -152,6 +152,7 @@ body.idle{cursor:none}
 .s-break p b{color:var(--ink);font-weight:700}
 
 
+
 /* ---------- 간지 행성 4개 (단계별) ---------- */
 #orbit{position:absolute;inset:0;pointer-events:none;visibility:hidden}
 #orbit.show{visibility:visible}
@@ -165,36 +166,12 @@ body.idle{cursor:none}
 #orbit .slot{position:absolute;border:1px dashed #ffffff1c;border-radius:50%;transform:translate(-50%,-50%)}
 
 /* ---------- LUCKY DRAW 선물 상자 ---------- */
-.gift{position:relative;width:300px;height:300px;margin:0 auto 70px;perspective:900px;transform-style:preserve-3d}
-.gift .float{position:absolute;inset:0;transform-style:preserve-3d;animation:giftFloat 6s ease-in-out infinite}
-@keyframes giftFloat{50%{transform:translateY(-18px)}}
-.gift .halo{position:absolute;left:50%;top:50%;width:720px;height:720px;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(closest-side,#3d8bff40,#3d8bff14 45%,transparent 70%);animation:halo 4s ease-in-out infinite}
+.gift{position:relative;width:460px;height:460px;margin:-40px auto 10px}
+.gift .halo{position:absolute;left:50%;top:50%;width:820px;height:820px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(closest-side,#3d8bff38,#3d8bff10 45%,transparent 70%);animation:halo 5s ease-in-out infinite}
 @keyframes halo{50%{opacity:.6;transform:translate(-50%,-50%) scale(.92)}}
-.gift .cube{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-70px 0 0 -95px;transform-style:preserve-3d;animation:giftSpin 16s linear infinite}
-@keyframes giftSpin{from{transform:rotateX(-18deg) rotateY(20deg)}to{transform:rotateX(-18deg) rotateY(380deg)}}
-.gift .f{position:absolute;inset:0;border-radius:6px;
-  background:
-   linear-gradient(90deg,transparent 42%,#ffe3a3 42%,#f5c35d 50%,#d99a2b 58%,transparent 58%),
-   linear-gradient(150deg,#2f6fe0,#183c8f 60%,#0d2257);
-  box-shadow:inset 0 0 40px #00000066, inset 0 0 0 1px #9fd0ff44}
-.gift .f1{transform:translateZ(95px)} .gift .f2{transform:rotateY(180deg) translateZ(95px)}
-.gift .f3{transform:rotateY(90deg) translateZ(95px)} .gift .f4{transform:rotateY(-90deg) translateZ(95px)}
-.gift .f5{transform:rotateX(90deg) translateZ(95px);
-  background:
-   linear-gradient(90deg,transparent 42%,#ffe3a3 42%,#f5c35d 50%,#d99a2b 58%,transparent 58%),
-   linear-gradient(0deg,transparent 42%,#ffe3a3 42%,#f5c35d 50%,#d99a2b 58%,transparent 58%),
-   linear-gradient(150deg,#4a86f0,#1f4aa8)}
-.gift .f3,.gift .f4{filter:brightness(.72)}
-.gift .f2{filter:brightness(.85)}
-.gift .f6{transform:rotateX(-90deg) translateZ(95px);background:#0b1d4a}
-.gift .bow{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate3d(0,-120px,0);transform-style:preserve-3d}
-.gift .bow i{position:absolute;bottom:-4px;width:78px;height:58px;border:13px solid #f5c35d;border-radius:50% 50% 12% 50%;
-  box-shadow:0 0 22px #ffcf7088, inset 0 0 8px #b77a1a;background:transparent}
-.gift .bow i:nth-child(1){right:-6px;transform:rotate(-28deg) rotateY(30deg);transform-origin:right bottom}
-.gift .bow i:nth-child(2){left:-6px;border-radius:50% 50% 50% 12%;transform:rotate(28deg) rotateY(-30deg);transform-origin:left bottom}
-.gift .bow b{position:absolute;left:-15px;bottom:-12px;width:30px;height:26px;border-radius:9px;background:linear-gradient(#ffe3a3,#d99a2b);box-shadow:0 0 14px #ffcf70}
-.gift .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px #ffe7a8;animation:twinkle 2.4s ease-in-out infinite}
+#giftgl{position:absolute;inset:0;width:460px;height:460px}
+.gift .spark{position:absolute;z-index:2;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px #ffe7a8;animation:twinkle 2.4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:none}}
 .s-lucky h2{font-size:130px}
 
@@ -350,6 +327,95 @@ body.idle .navbtns{opacity:0}
 </div>
 <div class="navbtns" id="navbtns"><button id="prev" aria-label="이전">←</button><span id="navno"></span><button id="next" aria-label="다음">→</button></div>
 
+<script id="giftfrag" type="x-shader/x-fragment">precision highp float;
+uniform vec2 R; uniform float T;
+float sdBox(vec3 p, vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
+float sdRBox(vec3 p, vec3 b, float r){return sdBox(p,b-r)-r;}
+float sdTorus(vec3 p, vec2 t){vec2 q=vec2(length(p.xz)-t.x,p.y);return length(q)-t.y;}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+vec3 objP(vec3 p){
+  p.y += sin(T*.9)*.035;
+  p.yz = rot(.10*sin(T*.5))*p.yz;
+  p.xz = rot(T*.32)*p.xz;
+  return p;
+}
+float loopD(vec3 q){
+  q.x = abs(q.x);
+  q -= vec3(.17,.10,0.);
+  q.xy = rot(-.55)*q.xy;
+  q.xz = rot(.35)*q.xz;
+  q.x *= 1.25;
+  return sdTorus(q.xzy, vec2(.14,.042))*.8;
+}
+vec2 map(vec3 p){
+  float body = sdRBox(p-vec3(0,-.10,0), vec3(.50,.42,.50), .03);
+  float lid  = sdRBox(p-vec3(0,.385,0), vec3(.535,.10,.535), .025);
+  float wrap = min(body, lid);
+  float b1 = sdBox(p, vec3(.075,.60,.62));
+  float b2 = sdBox(p, vec3(.62,.60,.075));
+  float band = max(min(b1,b2), wrap-.014);
+  vec3 k = p-vec3(0,.53,0);
+  float knot = sdRBox(k, vec3(.075,.06,.085), .045);
+  float bow = min(loopD(p-vec3(0,.50,0)), knot);
+  // tails
+  vec3 t = p-vec3(0,.50,0); t.x=abs(t.x); t -= vec3(.09,-.02,.09); t.xz = rot(.8)*t.xz; t.xy = rot(-.9)*t.xy;
+  float tail = sdRBox(t-vec3(.12,0,0), vec3(.13,.012,.05), .008);
+  float rib = min(band, min(bow, tail));
+  return rib < wrap ? vec2(rib, 2.) : vec2(wrap, 1.);
+}
+vec3 nrm(vec3 p){vec2 e=vec2(.0015,0);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
+float ao(vec3 p, vec3 n){float o=0.,s=1.;for(int i=1;i<5;i++){float h=.03*float(i);o+=(h-map(p+n*h).x)*s;s*=.6;}return clamp(1.-3.*o,0.,1.);}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
+  vec3 ro=vec3(0,.70,3.15), ta=vec3(0,.10,0);
+  vec3 f=normalize(ta-ro), r=normalize(cross(vec3(0,1,0),f)), u=cross(f,r);
+  vec3 rd=normalize(uv.x*r+uv.y*u+1.55*f);
+  float t=0., glow=0., id=0.; bool hit=false;
+  for(int i=0;i<110;i++){
+    vec3 p=objP(ro+rd*t); vec2 h=map(p);
+    glow += exp(-h.x*9.)*.012;
+    if(h.x<.0008){hit=true;id=h.y;break;}
+    t+=h.x; if(t>6.) break;
+  }
+  vec3 col=vec3(0.); float a=0.;
+  if(hit){
+    vec3 pw=ro+rd*t, p=objP(pw), n=nrm(p);
+    // normal back to world space
+    vec3 nw=n; nw.xz=rot(-T*.32)*nw.xz; nw.yz=rot(-.10*sin(T*.5))*nw.yz;
+    vec3 L=normalize(vec3(-.55,.85,.65)), L2=normalize(vec3(.8,.15,-.4));
+    float dif=max(dot(nw,L),0.), dif2=max(dot(nw,L2),0.);
+    float fre=pow(1.-max(dot(nw,-rd),0.),3.);
+    vec3 refl=reflect(rd,nw);
+    float occ=ao(p,n);
+    if(id<1.5){
+      // 포장지: 깊은 블루 + 은은한 사선 패턴 + 반짝이
+      float pat = .5+.5*sin((p.x+p.y+p.z)*46.)*sin((p.x-p.y+p.z*.5)*46.);
+      vec3 base = mix(vec3(.05,.15,.46), vec3(.10,.27,.78), .35+.25*pat);
+      float g = step(.9965, hash(floor(p*110.)));
+      float tw = .5+.5*sin(T*3.+hash(floor(p*140.)+1.)*40.);
+      float spec = pow(max(dot(reflect(-L,nw),-rd),0.),60.);
+      col = base*(.18+.9*dif) + base*vec3(.4,.6,1.)*dif2*.35;
+      col += vec3(.75,.85,1.)*spec*.55 + vec3(.25,.5,1.)*fre*.55;
+      col += vec3(1.,.95,.85)*g*tw*(.3+dif)*.9;
+    } else {
+      // 리본: 금속 골드
+      vec3 base=vec3(1.,.74,.32);
+      vec3 env = mix(vec3(.55,.36,.14), vec3(1.15,1.,.82), smoothstep(-.4,.8,refl.y));
+      env += vec3(1.,.9,.7)*smoothstep(.97,1.,dot(refl,L))*2.;
+      float spec = pow(max(dot(reflect(-L,nw),-rd),0.),90.);
+      col = base*env*(.55+.6*dif) + vec3(1.,.95,.8)*spec*1.6 + vec3(1.,.8,.4)*fre*.35;
+    }
+    col *= .55+.45*occ;
+    col = col/(1.+col*.35);
+    col = pow(col, vec3(.88));
+    a=1.;
+  }
+  vec3 gc = vec3(.25,.55,1.)*min(glow,1.)*.55;
+  float ga = min(glow,1.)*.45;
+  gl_FragColor = vec4(col*a + gc*(1.-a), a + ga*(1.-a));
+}
+</script>
 <script id="fragment" type="x-shader/x-fragment">#version 300 es
 precision highp float;
 uniform vec2 size, center;
@@ -466,7 +532,6 @@ const AWARD = (rank, tier, color) => ({type:'award', rank, tier, color, planet:{
 const SLIDES = [
   {type:'cover',  planet:{p:0,   x:1.48, y:.59, r:.33}},
   {type:'lucky',  label:'1부 오프닝'},
-  {type:'title',  lede:'위기의 파도를 타고 새로움을 개척하다', planet:{p:.75, x:.5, y:1.78, r:1.0}},
 
   SECTION('CEO 전략발표', '여종주 대표', '13:35 – 13:50', 1.0, 1),
   CONTENT('CEO 전략발표', '여종주 대표'),
@@ -479,7 +544,6 @@ const SLIDES = [
   {type:'appoint', planet:{p:2.15, x:.5, y:1.88, r:1.05, dim:.15}},
 
   {type:'break', planet:{p:2.3, x:.5, y:.5, r:.32, dim:.55}},
-  {type:'title', lede:'', part2:true, planet:{p:2.6, x:.5, y:1.78, r:1.0}},
   {type:'lucky', label:'2부 오프닝'},
 
   SECTION('TOP 10<br>캠페인 시상', '여종주 대표 &nbsp;·&nbsp; 단장', '14:50 – 15:00', 2.85, 2),
@@ -604,13 +668,11 @@ function html(s, i){
       ${s.lede ? `<p class="lede in" style="--d:2s">${s.lede}</p>` : ''}
     </section>`;
     case 'lucky': return `<section class="slide s-lucky">
-      <div class="gift in" style="--d:.1s"><div class="halo"></div><div class="float">
-        <div class="cube"><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="f f4"></div><div class="f f5"></div><div class="f f6"></div><div class="bow"><i></i><i></i><b></b></div></div>
-        ${[[-60,40,0],[330,10,.8],[-110,230,1.5],[380,250,.4],[120,-60,1.1],[20,330,1.9]].map(([x,y,d])=>`<i class="spark" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`).join('')}
-      </div></div>
+      <div class="gift in" style="--d:.1s"><div class="halo"></div><div class="giftslot"></div>
+        ${[[10,90,0],[420,60,.8],[-20,330,1.5],[450,330,.4],[200,-10,1.1],[90,430,1.9],[330,440,.6]].map(([x,y,d])=>`<i class="spark" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`).join('')}
+      </div>
       <h2 class="mich in" style="--d:.3s">LUCKY DRAW</h2>
       <div class="line flare" style="--d:.8s"></div>
-      <p class="in" style="--d:1.2s">${s.label === '클로징' ? 'FINAL DRAW' : s.label === '2부 오프닝' ? 'PART 2' : 'PART 1'}</p>
       <img class="logo-c in" style="--d:1.5s" src="assets/logo-white.png" alt="">
     </section>`;
     case 'sec': return `<section class="slide s-sec" style="--tone:${P.tone}">
@@ -826,9 +888,15 @@ function frame(now){
   if (!reduce) clock += dt/1000;
   const T = target();
   Object.assign(state, T);                                  // 시안: 슬라이드가 바뀌면 행성도 즉시 바뀜
-  if (SLIDES[cur].type === 'sec') state.op = clamp((now - enteredAt - 1350)/450);   // 간지: 앞으로 다가온 뒤 실제 행성으로 교체
+  let blurPx = 0, bright = 1;
+  if (travel){                                              // 간지: 뒤쪽 자리에서 자전하며 앞으로 다가오고, 흐림이 걷힘
+    const k = clamp((now - enteredAt)/1700), e = 1 - Math.pow(1 - k, 3);
+    state.x = lerp(travel.x, T.x, e); state.y = lerp(travel.y, T.y, e); state.r = lerp(travel.r, T.r, e);
+    blurPx = (1 - smooth(k))*3.2; bright = .45 + .55*smooth(k);
+  }
+  surface.style.filter = fx.canvas.style.filter = blurPx > .05 || bright < .99 ? `blur(${blurPx.toFixed(2)}px) brightness(${bright.toFixed(3)})` : '';
   surface.style.opacity = fx.canvas.style.opacity = state.op.toFixed(3);
-  const liveImg = $('#orbit img.go'); if (liveImg) liveImg.style.opacity = (1 - state.op).toFixed(3);
+  if (giftDraw && SLIDES[cur].type === 'lucky') giftDraw(clock);
 
   const p = state.p, v = camera(min(4.28, p), clock);
   v.x = state.x*W; v.y = state.y*H; v.r = state.r*H;
@@ -860,6 +928,22 @@ addEventListener('resize', fit); fit();
 
 
 
+/* ---------- LUCKY DRAW 선물 상자 (WebGL, 행성과 같은 방식으로 코드로 그림) ---------- */
+const giftCanvas = Object.assign(document.createElement('canvas'), {id:'giftgl', width:920, height:920});
+const giftDraw = (() => {
+  const g = giftCanvas.getContext('webgl', {premultipliedAlpha:true, alpha:true, antialias:true});
+  if (!g) return null;
+  const sh = (type, src) => { const o = g.createShader(type); g.shaderSource(o, src); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(o)); return o; };
+  const pg = g.createProgram();
+  g.attachShader(pg, sh(g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
+  g.attachShader(pg, sh(g.FRAGMENT_SHADER, document.getElementById('giftfrag').textContent));
+  g.linkProgram(pg); g.useProgram(pg);
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), g.STATIC_DRAW);
+  const loc = g.getAttribLocation(pg, 'a'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+  const uR = g.getUniformLocation(pg, 'R'), uT = g.getUniformLocation(pg, 'T');
+  return t => { g.viewport(0, 0, giftCanvas.width, giftCanvas.height); g.uniform2f(uR, giftCanvas.width, giftCanvas.height); g.uniform1f(uT, t); g.drawArrays(g.TRIANGLES, 0, 3); };
+})();
+
 /* ---------- 간지 행성 4개: 뒤에 흐리게 놓였다가, 해당 단계 행성이 앞으로 다가옴 ---------- */
 const ORBIT_SLOTS = [   // 단계별 자리 (화면 px, 지름)
   {x:1330, y:250, d:120, img:'crisis'},
@@ -867,17 +951,18 @@ const ORBIT_SLOTS = [   // 단계별 자리 (화면 px, 지름)
   {x:2215, y:560, d:110, img:'terraform'},
   {x:1990, y:905, d:150, img:'newworld'},
 ];
-const orbit = $('#orbit');
+const orbit = $('#orbit'); let travel = null;
 orbit.innerHTML = ORBIT_SLOTS.map((o, k) => `<div class="slot" style="left:${o.x}px;top:${o.y}px;width:${o.d}px;height:${o.d}px"></div><img data-k="${k}" src="assets/planet-${o.img}.png" alt="" style="--x:${o.x}px;--y:${o.y}px;--w:${o.d/.8}px">`).join('');
 const phaseIndex = p => p < 1.6 ? 0 : p < 2.5 ? 1 : p < 3.5 ? 2 : 3;
 function showOrbit(i){
   const sl = SLIDES[i], on = sl.type === 'sec';
   orbit.classList.toggle('show', on);
-  orbit.querySelectorAll('img').forEach(im => { im.classList.remove('go'); im.style.opacity = ''; });
+  orbit.querySelectorAll('img').forEach(im => { im.style.visibility = ''; });
+  travel = null;
   if (!on) return;
   const k = phaseIndex(sl.planet.p), im = orbit.querySelector(`img[data-k="${k}"]`);
-  im.style.setProperty('--fx', sl.planet.x*W + 'px'); im.style.setProperty('--fy', sl.planet.y*H + 'px'); im.style.setProperty('--fw', (sl.planet.r*H*2/.8) + 'px');
-  im.offsetWidth; im.classList.add('go');
+  im.style.visibility = 'hidden';   // 이 자리의 행성은 실제 행성(WebGL)이 대신 앞으로 날아옴
+  travel = {x:ORBIT_SLOTS[k].x/W, y:ORBIT_SLOTS[k].y/H, r:ORBIT_SLOTS[k].d/2/H};
 }
 const CONTENT_TYPES = ['blank','tcover','t-bullets','t-kpi','t-bar','t-line','t-table','t-compare','t-image','t-timeline'];
 
@@ -895,6 +980,7 @@ function show(i){
   s.querySelectorAll('[data-count]').forEach(el => countUp(el));
   cur = i; enteredAt = performance.now();
   showOrbit(i);
+  const gs = s.querySelector('.giftslot'); if (gs) gs.appendChild(giftCanvas);
   $('#space').style.visibility = CONTENT_TYPES.includes(SLIDES[i].type) ? 'hidden' : 'visible';   // 내용 장표는 완전한 검정
   $('#navno').textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
   $('#scrim').style.opacity = SLIDES[i].type === 'sec' ? 1 : 0;
@@ -922,7 +1008,7 @@ let idle; addEventListener('mousemove', () => { document.body.classList.remove('
 const start = parseInt(location.hash.slice(1), 10);
 show(Number.isFinite(start) ? start - 1 : 0);
 Object.assign(state, planetFor(cur));
-initPlanet().then(() => requestAnimationFrame(frame));
+initPlanet().then(() => { enteredAt = performance.now(); requestAnimationFrame(frame); });
 </script>
 </body>
 </html>
