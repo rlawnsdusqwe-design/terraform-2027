@@ -28,7 +28,7 @@ body.idle{cursor:none}
 #space{inset:0;isolation:isolate}
 #nebula{inset:-15%;width:130%;height:130%;background:#010410 url(assets/space.jpg) left center/cover;opacity:.55;animation:cloudDrift 46s ease-in-out infinite alternate}
 @keyframes cloudDrift{to{background-position:30% center}}
-#stars,#planet,#effects{inset:0;width:2400px;height:1080px}
+#stars,#planet,#effects,#links{inset:0;width:2400px;height:1080px}
 
 #space::after{content:"";position:absolute;inset:0;background:linear-gradient(#01041178,transparent 19%,transparent 80%,#01041188)}
 #dim{position:absolute;inset:0;background:#01040a;opacity:0;pointer-events:none}
@@ -308,6 +308,7 @@ body.idle .navbtns{opacity:0}
   <div id="space">
     <div id="nebula"></div>
     <canvas id="stars" width="2400" height="1080"></canvas>
+    <canvas id="links" width="2400" height="1080"></canvas>
     <div id="orbit"></div>
     <canvas id="planet" width="2400" height="1080"></canvas>
     <canvas id="effects" width="2400" height="1080"></canvas>
@@ -352,19 +353,23 @@ float loopD(vec3 q){
   q.xy = rot(-.55)*q.xy;
   q.xz = rot(.35)*q.xz;
   q.x *= 1.25;
-  return sdTorus(q.xzy, vec2(.14,.042))*.8;
+  vec3 r3 = q.xzy; vec2 cs = vec2(length(r3.xz)-.14, r3.y);         // 납작한 리본 단면 (두께 얇고 폭 넓게)
+  return (length(cs/vec2(.012,.062))-1.)*.012;
 }
 vec2 map(vec3 p){
   float body = sdRBox(p-vec3(0,-.10,0), vec3(.50,.42,.50), .05);
   float lid  = sdRBox(p-vec3(0,.385,0), vec3(.535,.10,.535), .035);
   float wrap = min(body, lid);
-  float b1 = sdBox(p, vec3(.07,.60,.62));
-  float b2 = sdBox(p, vec3(.62,.60,.07));
-  float band = max(min(b1,b2), wrap-.012);
-  float knot = sdRBox(p-vec3(0,.53,0), vec3(.075,.06,.085), .045);
+  float b1 = sdBox(p, vec3(.068,.60,.62));
+  float b2 = sdBox(p, vec3(.62,.60,.068));
+  float band = max(min(b1,b2), wrap-.007);
+  float knot = sdRBox(p-vec3(0,.525,0), vec3(.07,.05,.075), .035);
   float bow = min(loopD(p-vec3(0,.50,0)), knot);
   vec3 t = p-vec3(0,.50,0); t.x=abs(t.x); t -= vec3(.09,-.02,.09); t.xz = rot(.8)*t.xz; t.xy = rot(-.9)*t.xy;
-  float tail = sdRBox(t-vec3(.12,0,0), vec3(.13,.012,.05), .008);
+  vec3 tl = t-vec3(.13,0,0);
+  float tail = sdRBox(tl, vec3(.15,.007,.055), .004);
+  vec3 nt = tl-vec3(.17,0,0); nt.xz = rot(.785)*nt.xz;
+  tail = max(tail, -sdBox(nt, vec3(.05,.05,.05)));                  // 꼬리 끝 V자 컷
   float rib = min(band, min(bow, tail));
   return rib < wrap ? vec2(rib, 2.) : vec2(wrap, 1.);
 }
@@ -436,14 +441,18 @@ void main(){
       col = planetSurface(p, nw, rd, sun);
       col += tint*fre*(.35+1.2*daylight)*mix(.5,1.,cool);          // 대기 테두리 빛
     } else {
-      // 리본: 빛나는 에너지 띠 (금빛) + 흐르는 빛
-      vec3 refl=reflect(rd,nw);
+      // 리본: 새틴 천 느낌 (넓고 부드러운 광택 + 결 + 가장자리 테두리)
       float dif=max(dot(nw,sun),0.);
-      vec3 base=vec3(1.,.76,.36);
-      vec3 env=mix(vec3(.5,.33,.13),vec3(1.15,1.,.82),smoothstep(-.4,.8,refl.y));
-      float spec=pow(max(dot(reflect(-sun,nw),-rd),0.),90.);
-      float flow=pow(.5+.5*sin((p.x+p.y+p.z)*14.-T*2.6),12.);
-      col = base*env*(.5+.6*dif) + vec3(1.,.95,.8)*spec*1.5 + vec3(1.,.85,.5)*flow*.9 + vec3(1.,.7,.3)*fre*.4;
+      vec3 h=normalize(sun-rd);
+      float ax = abs(p.x) < .075 ? abs(p.x) : abs(p.z);            // 띠 중심에서 떨어진 거리
+      float edge = smoothstep(.052,.064,ax)*(1.-step(.08,ax));
+      float fiber = .5+.5*sin(ax*420.);
+      float sheen = pow(max(dot(nw,h),0.),10.)*.55 + pow(max(dot(nw,h),0.),70.)*.6;
+      vec3 base=vec3(.93,.66,.26);
+      col = base*(.28+.8*dif) + vec3(1.,.9,.7)*sheen*(.85+.15*fiber) + vec3(1.,.8,.45)*fre*.25;
+      col = mix(col, col*1.35+vec3(.12,.08,.02), edge);
+      float flow=pow(.5+.5*sin((p.x+p.y+p.z)*10.-T*2.2),18.);
+      col += vec3(1.,.88,.6)*flow*.35;
     }
     col *= .6+.4*occ;
     col = col/(1.+col*.3);
@@ -569,7 +578,7 @@ const AWARD = (rank, tier, color) => ({type:'award', rank, tier, color, planet:{
 
 const SLIDES = [
   {type:'cover',  planet:{p:0,   x:1.48, y:.59, r:.33}},
-  {type:'lucky',  label:'1부 오프닝', gift:1.0},
+  {type:'lucky',  label:'1부 오프닝', gift:4.15},
 
   SECTION('CEO 전략발표', '여종주 대표', '13:35 – 13:50', 1.0, 1),
   CONTENT('CEO 전략발표', '여종주 대표'),
@@ -582,7 +591,7 @@ const SLIDES = [
   {type:'appoint', planet:{p:2.15, x:.5, y:1.88, r:1.05, dim:.15}},
 
   {type:'break', planet:{p:2.3, x:.5, y:.5, r:.32, dim:.55}},
-  {type:'lucky', label:'2부 오프닝', gift:3.1},
+  {type:'lucky', label:'2부 오프닝', gift:4.15},
 
   SECTION('TOP 10<br>캠페인 시상', '여종주 대표 &nbsp;·&nbsp; 단장', '14:50 – 15:00', 2.85, 2),
   AWARD(10,'BRONZE','#E3A877'), AWARD(9,'BRONZE','#E3A877'), AWARD(8,'BRONZE','#E3A877'),
@@ -934,7 +943,7 @@ function frame(now){
   }
   surface.style.filter = fx.canvas.style.filter = blurPx > .05 || bright < .99 ? `blur(${blurPx.toFixed(2)}px) brightness(${bright.toFixed(3)})` : '';
   surface.style.opacity = fx.canvas.style.opacity = state.op.toFixed(3);
-  if (SLIDES[cur].type === 'sec') moveOrbit(clock);
+  if (SLIDES[cur].type === 'sec'){ moveOrbit(clock); drawLinks(now); } else if (linksOn){ links.clearRect(0, 0, W, H); linksOn = false; }
   if (giftDraw && SLIDES[cur].type === 'lucky') giftDraw(clock, SLIDES[cur].gift);
 
   const p = state.p, v = camera(min(4.28, p), clock);
@@ -1030,6 +1039,40 @@ function showOrbit(i){
   im.style.visibility = 'hidden';   // 이 자리의 행성은 실제 행성(WebGL)이 대신 앞으로 날아옴
   const q = slotPos(k, clock); travel = {x:q.x/W, y:q.y/H, r:q.d/2/H};
 }
+
+/* ---------- 간지 행성 연결선: 앞 행성과 뒤쪽 행성을 빛나는 선으로 잇고, 빛 점이 오감 ---------- */
+const links = $('#links').getContext('2d'); let linksOn = false;
+function drawLinks(now){
+  linksOn = true;
+  links.clearRect(0, 0, W, H);
+  const k = travel ? phaseIndex(SLIDES[cur].planet.p) : -1;
+  const pts = ORBIT_SLOTS.map((o, i) => { if (i === k) return {x:state.x*W, y:state.y*H, r:state.r*H*1.05, front:true}; const q = slotPos(i, clock); return {x:q.x, y:q.y, r:q.d/2}; });
+  const front = pts[k] || pts[0];
+  const ring = pts.filter(q => !q.front);
+  const pairs = ring.map(q => [front, q]);
+  for (let i = 0; i < ring.length; i++) pairs.push([ring[i], ring[(i+1) % ring.length]]);
+  const fade = clamp((now - enteredAt - 600)/1200);
+  links.save(); links.globalCompositeOperation = 'lighter';
+  pairs.forEach(([a, b], n) => {
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy); if (L < a.r + b.r + 10) return;
+    const ux = dx/L, uy = dy/L;
+    const x1 = a.x + ux*(a.r + 8), y1 = a.y + uy*(a.r + 8), x2 = b.x - ux*(b.r + 8), y2 = b.y - uy*(b.r + 8);
+    const g = links.createLinearGradient(x1, y1, x2, y2);
+    g.addColorStop(0, 'rgba(255,214,150,0)'); g.addColorStop(.15, 'rgba(255,218,160,.9)'); g.addColorStop(.85, 'rgba(255,218,160,.9)'); g.addColorStop(1, 'rgba(255,214,150,0)');
+    links.globalAlpha = fade*(n < ring.length ? .95 : .65);
+    links.strokeStyle = g; links.lineWidth = n < ring.length ? 2.2 : 1.6; links.shadowColor = 'rgba(255,190,110,.9)'; links.shadowBlur = 10;
+    links.beginPath(); links.moveTo(x1, y1); links.lineTo(x2, y2); links.stroke();
+    // 선 위를 오가는 빛 점
+    const f = (clock*.16 + n*.37) % 1, s2 = n % 2 ? f : 1 - f;
+    const px = lerp(x1, x2, s2), py = lerp(y1, y2, s2);
+    const rg = links.createRadialGradient(px, py, 0, px, py, 16);
+    rg.addColorStop(0, 'rgba(255,240,205,.95)'); rg.addColorStop(.3, 'rgba(255,200,120,.45)'); rg.addColorStop(1, 'rgba(255,180,90,0)');
+    links.globalAlpha = fade*Math.sin(Math.PI*s2);
+    links.fillStyle = rg; links.beginPath(); links.arc(px, py, 16, 0, TAU); links.fill();
+  });
+  links.restore();
+}
+
 const CONTENT_TYPES = ['blank','tcover','t-bullets','t-kpi','t-bar','t-line','t-table','t-compare','t-image','t-timeline'];
 
 function countUp(el){
