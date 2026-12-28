@@ -31,33 +31,33 @@ body.idle{cursor:none}
 #stars,#planet,#effects{inset:0;width:2400px;height:1080px}
 
 #space::after{content:"";position:absolute;inset:0;background:linear-gradient(#01041178,transparent 19%,transparent 80%,#01041188)}
-#dim{position:absolute;inset:0;background:#01040a;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
-#scrim{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+#dim{position:absolute;inset:0;background:#01040a;opacity:0;pointer-events:none}
+#scrim{position:absolute;inset:0;pointer-events:none;opacity:0;
   background:linear-gradient(90deg,#010411 0%,#010411e6 26%,#01041180 44%,transparent 62%)}
 
 /* ---------- 공통 크롬 ---------- */
 .logo{position:absolute;left:90px;top:58px;width:210px;z-index:5;opacity:.92}
 .pager{position:absolute;right:90px;bottom:46px;z-index:5;font:14px Michroma;letter-spacing:.2em;color:var(--ink-3)}
 .track{position:absolute;left:0;right:0;bottom:0;height:2px;background:#ffffff0d;z-index:5}
-.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3D8BFF55,#9FD0FF);transition:width .9s var(--ease)}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3D8BFF55,#9FD0FF)}
 .hint{position:absolute;left:90px;bottom:44px;z-index:5;font-size:16px;color:var(--ink-3);transition:opacity .8s}
 #black{position:absolute;inset:0;background:#000;z-index:50;opacity:0;pointer-events:none;transition:opacity .5s}
 #black.on{opacity:1}
 
 /* ---------- 슬라이드 ---------- */
-.slide{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
-.slide.on{opacity:1;visibility:visible;transition:opacity .9s ease .15s}
+.slide{position:absolute;inset:0;z-index:3;visibility:hidden}
+.slide.on{visibility:visible}
 .mich{font-family:"Michroma",sans-serif;font-weight:400}
 
 /* 등장 모션 */
-.in{opacity:0;transform:translateY(34px);filter:blur(12px)}
-.on .in{animation:inUp 1.4s var(--ease) forwards;animation-delay:var(--d,.2s)}
-@keyframes inUp{to{opacity:1;transform:none;filter:blur(0)}}
+.in{opacity:0;transform:translateY(18px)}
+.on .in{animation:inUp .7s var(--ease) forwards;animation-delay:calc(var(--d,.2s) * .45)}
+@keyframes inUp{to{opacity:1;transform:none}}
 .wipe{clip-path:inset(0 100% 0 0)}
-.on .wipe{animation:wipe 1.6s var(--ease) forwards;animation-delay:var(--d,.2s)}
+.on .wipe{animation:wipe .9s var(--ease) forwards;animation-delay:calc(var(--d,.2s) * .45)}
 @keyframes wipe{to{clip-path:inset(0 0 0 0)}}
 .flare{display:block;margin:0 auto;opacity:0;transform:scaleX(.1)}
-.on .flare{animation:flareIn 1.8s var(--ease) forwards;animation-delay:var(--d,.6s)}
+.on .flare{animation:flareIn 1s var(--ease) forwards;animation-delay:calc(var(--d,.6s) * .45)}
 @keyframes flareIn{to{opacity:1;transform:none}}
 
 /* 렌즈 플레어 가로선 */
@@ -152,8 +152,62 @@ body.idle{cursor:none}
 .s-break p b{color:var(--ink);font-weight:700}
 
 
+/* ---------- 간지 행성 4개 (단계별) ---------- */
+#orbit{position:absolute;inset:0;pointer-events:none;visibility:hidden}
+#orbit.show{visibility:visible}
+#orbit img{position:absolute;left:0;top:0;width:var(--w);transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%));
+  filter:blur(3px) brightness(.42) saturate(.7);opacity:.85}
+#orbit img.go{animation:comeForward 1.5s cubic-bezier(.22,1,.36,1) forwards}
+#orbit img.live{opacity:0;transition:opacity .5s}
+@keyframes comeForward{
+  from{width:var(--w);transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%));filter:blur(3px) brightness(.42) saturate(.7)}
+  to{width:var(--fw);transform:translate(calc(var(--fx) - 50%),calc(var(--fy) - 50%));filter:blur(0) brightness(1) saturate(1);opacity:1}}
+#orbit .slot{position:absolute;border:1px dashed #ffffff1c;border-radius:50%;transform:translate(-50%,-50%)}
+
+/* ---------- LUCKY DRAW 선물 상자 ---------- */
+.gift{position:relative;width:300px;height:300px;margin:0 auto 70px;perspective:900px;transform-style:preserve-3d}
+.gift .float{position:absolute;inset:0;transform-style:preserve-3d;animation:giftFloat 6s ease-in-out infinite}
+@keyframes giftFloat{50%{transform:translateY(-18px)}}
+.gift .halo{position:absolute;left:50%;top:50%;width:720px;height:720px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(closest-side,#3d8bff40,#3d8bff14 45%,transparent 70%);animation:halo 4s ease-in-out infinite}
+@keyframes halo{50%{opacity:.6;transform:translate(-50%,-50%) scale(.92)}}
+.gift .cube{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-70px 0 0 -95px;transform-style:preserve-3d;animation:giftSpin 16s linear infinite}
+@keyframes giftSpin{from{transform:rotateX(-18deg) rotateY(20deg)}to{transform:rotateX(-18deg) rotateY(380deg)}}
+.gift .f{position:absolute;inset:0;border-radius:6px;
+  background:
+   linear-gradient(90deg,transparent 42%,#ffe3a3 42%,#f5c35d 50%,#d99a2b 58%,transparent 58%),
+   linear-gradient(150deg,#2f6fe0,#183c8f 60%,#0d2257);
+  box-shadow:inset 0 0 40px #00000066, inset 0 0 0 1px #9fd0ff44}
+.gift .f1{transform:translateZ(95px)} .gift .f2{transform:rotateY(180deg) translateZ(95px)}
+.gift .f3{transform:rotateY(90deg) translateZ(95px)} .gift .f4{transform:rotateY(-90deg) translateZ(95px)}
+.gift .f5{transform:rotateX(90deg) translateZ(95px);
+  background:
+   linear-gradient(90deg,transparent 42%,#ffe3a3 42%,#f5c35d 50%,#d99a2b 58%,transparent 58%),
+   linear-gradient(0deg,transparent 42%,#ffe3a3 42%,#f5c35d 50%,#d99a2b 58%,transparent 58%),
+   linear-gradient(150deg,#4a86f0,#1f4aa8)}
+.gift .f3,.gift .f4{filter:brightness(.72)}
+.gift .f2{filter:brightness(.85)}
+.gift .f6{transform:rotateX(-90deg) translateZ(95px);background:#0b1d4a}
+.gift .bow{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate3d(0,-120px,0);transform-style:preserve-3d}
+.gift .bow i{position:absolute;bottom:-4px;width:78px;height:58px;border:13px solid #f5c35d;border-radius:50% 50% 12% 50%;
+  box-shadow:0 0 22px #ffcf7088, inset 0 0 8px #b77a1a;background:transparent}
+.gift .bow i:nth-child(1){right:-6px;transform:rotate(-28deg) rotateY(30deg);transform-origin:right bottom}
+.gift .bow i:nth-child(2){left:-6px;border-radius:50% 50% 50% 12%;transform:rotate(28deg) rotateY(-30deg);transform-origin:left bottom}
+.gift .bow b{position:absolute;left:-15px;bottom:-12px;width:30px;height:26px;border-radius:9px;background:linear-gradient(#ffe3a3,#d99a2b);box-shadow:0 0 14px #ffcf70}
+.gift .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px #ffe7a8;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:none}}
+.s-lucky h2{font-size:130px}
+
+/* ---------- 시안 보기용 이전·다음 버튼 ---------- */
+.navbtns{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:100;
+  padding:8px;border-radius:999px;background:#0b1220cc;border:1px solid #ffffff1f;backdrop-filter:blur(10px);transition:opacity .3s}
+.navbtns button{appearance:none;border:0;cursor:pointer;width:46px;height:46px;border-radius:50%;background:#ffffff12;color:#F2F6FC;font-size:20px;line-height:1}
+.navbtns button:hover{background:#ffffff26}
+.navbtns span{min-width:84px;text-align:center;font:13px Michroma;letter-spacing:.12em;color:#A9B6CA}
+body.idle .navbtns{opacity:0}
+
 /* =================== 내용 장표 (템플릿) =================== */
-.cs{padding:150px 210px 120px}
+.cs{padding:150px 210px 120px;background:#000}
 .cs .chd{position:relative}
 .crumb{display:flex;align-items:center;gap:16px;font-size:26px;font-weight:600;color:var(--ink-2)}
 .crumb::before{content:"";width:5px;height:26px;border-radius:3px;background:var(--blue)}
@@ -277,6 +331,7 @@ body.idle{cursor:none}
   <div id="space">
     <div id="nebula"></div>
     <canvas id="stars" width="2400" height="1080"></canvas>
+    <div id="orbit"></div>
     <canvas id="planet" width="2400" height="1080"></canvas>
     <canvas id="effects" width="2400" height="1080"></canvas>
   </div>
@@ -293,6 +348,7 @@ body.idle{cursor:none}
   <div id="black"></div>
 </div>
 </div>
+<div class="navbtns" id="navbtns"><button id="prev" aria-label="이전">←</button><span id="navno"></span><button id="next" aria-label="다음">→</button></div>
 
 <script id="fragment" type="x-shader/x-fragment">#version 300 es
 precision highp float;
@@ -402,14 +458,14 @@ void main(){
    planet: p = 행성 단계 (0 대기, 1 CRISIS, 2 SCAN, 3 TERRAFORM, 4 NEW WORLD)
            x, y = 화면 위치(0~1), r = 크기(화면 높이 대비), dim = 어둡게(0~1)
    ===================================================================== */
-const RIGHT = {x:.76, y:.5, r:.25};
+const RIGHT = {x:.70, y:.5, r:.17};   // 간지 앞 행성 위치·크기
 const CONTENT = (crumb, who) => ({type:'blank', crumb, who});
 const SECTION = (title, who, time, p, part) => ({type:'sec', title, who, time, part, planet:{p, ...RIGHT}});
 const AWARD = (rank, tier, color) => ({type:'award', rank, tier, color, planet:{p:3.05, x:.5, y:1.88, r:1.05, dim:.15}});
 
 const SLIDES = [
   {type:'cover',  planet:{p:0,   x:1.48, y:.59, r:.33}},
-  {type:'lucky',  label:'1부 오프닝', planet:{p:.9, x:.5, y:.5, r:.34, dim:.45}},
+  {type:'lucky',  label:'1부 오프닝'},
   {type:'title',  lede:'위기의 파도를 타고 새로움을 개척하다', planet:{p:.75, x:.5, y:1.78, r:1.0}},
 
   SECTION('CEO 전략발표', '여종주 대표', '13:35 – 13:50', 1.0, 1),
@@ -423,8 +479,8 @@ const SLIDES = [
   {type:'appoint', planet:{p:2.15, x:.5, y:1.88, r:1.05, dim:.15}},
 
   {type:'break', planet:{p:2.3, x:.5, y:.5, r:.32, dim:.55}},
-  {type:'title', lede:'2부를 시작합니다', part2:true, planet:{p:2.6, x:.5, y:1.78, r:1.0}},
-  {type:'lucky', label:'2부 오프닝', planet:{p:2.7, x:.5, y:.5, r:.34, dim:.45}},
+  {type:'title', lede:'', part2:true, planet:{p:2.6, x:.5, y:1.78, r:1.0}},
+  {type:'lucky', label:'2부 오프닝'},
 
   SECTION('TOP 10<br>캠페인 시상', '여종주 대표 &nbsp;·&nbsp; 단장', '14:50 – 15:00', 2.85, 2),
   AWARD(10,'BRONZE','#E3A877'), AWARD(9,'BRONZE','#E3A877'), AWARD(8,'BRONZE','#E3A877'),
@@ -445,7 +501,7 @@ const SLIDES = [
   CONTENT('2027 전문직 특화 패밀리오피스 그랜드 오픈', '김태우 수석'),
   SECTION('마무리', '여종주 대표', '16:25 – 16:30', 4.15, 2),
   CONTENT('마무리', '여종주 대표'),
-  {type:'lucky', label:'클로징', planet:{p:4.15, x:.5, y:.5, r:.34, dim:.45}},
+  {type:'lucky', label:'클로징'},
   {type:'closing', planet:{p:4.2, x:.5, y:1.78, r:1.0}},
 
   /* ===== 템플릿 모음: 아래 장표를 복사해 각 세션의 CONTENT 자리에 넣어 쓰세요 ===== */
@@ -545,9 +601,13 @@ function html(s, i){
     </section>`;
     case 'title': return `<section class="slide s-title" style="padding-top:250px">
       ${TITLE_IMGS}
-      <p class="lede in" style="--d:2s">${s.part2 ? '<b>2부</b>를 시작합니다' : s.lede}</p>
+      ${s.lede ? `<p class="lede in" style="--d:2s">${s.lede}</p>` : ''}
     </section>`;
     case 'lucky': return `<section class="slide s-lucky">
+      <div class="gift in" style="--d:.1s"><div class="halo"></div><div class="float">
+        <div class="cube"><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="f f4"></div><div class="f f5"></div><div class="f f6"></div><div class="bow"><i></i><i></i><b></b></div></div>
+        ${[[-60,40,0],[330,10,.8],[-110,230,1.5],[380,250,.4],[120,-60,1.1],[20,330,1.9]].map(([x,y,d])=>`<i class="spark" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`).join('')}
+      </div></div>
       <h2 class="mich in" style="--d:.3s">LUCKY DRAW</h2>
       <div class="line flare" style="--d:.8s"></div>
       <p class="in" style="--d:1.2s">${s.label === '클로징' ? 'FINAL DRAW' : s.label === '2부 오프닝' ? 'PART 2' : 'PART 1'}</p>
@@ -555,25 +615,14 @@ function html(s, i){
     </section>`;
     case 'sec': return `<section class="slide s-sec" style="--tone:${P.tone}">
       <div class="txt">
-        <div class="kicker in" style="--d:.3s">PHASE ${P.n} &nbsp; ${s.part}부</div>
-        <div class="phase wipe" style="--d:.45s">${P.name}</div>
-        <h2 class="in" style="--d:.8s">${s.title}</h2>
-        <div class="who in" style="--d:1.05s">${s.who}</div>
-        <div class="time in" style="--d:1.2s">${s.time}</div>
-      </div>
-      <div class="hud in" style="--d:1.5s">
-        <div><em>TEMP</em>표면 온도<b data-k="0"></b><i data-k="0"></i></div>
-        <div><em>ATMO</em>대기 형성<b data-k="1"></b><i data-k="1"></i></div>
-        <div><em>OCEAN</em>해양 면적<b data-k="2"></b><i data-k="2"></i></div>
-        <div><em>LIFE</em>거주 가능성<b data-k="3"></b><i data-k="3"></i></div>
+        <h2 class="in" style="--d:.4s;margin-top:0">${s.title}</h2>
+        <div class="who in" style="--d:.8s">${s.who}</div>
       </div>
     </section>`;
     case 'grand': return `<section class="slide s-grand" style="--tone:${P.tone}">
-      <div class="kicker in" style="--d:.3s">PHASE ${P.n} &nbsp; NEW WORLD</div>
-      <div class="big wipe" style="--d:.6s">GRAND OPEN</div>
+      <div class="big wipe" style="--d:.4s;margin-top:0">GRAND OPEN</div>
       <h2 class="in" style="--d:1.2s">${s.title}</h2>
       <div class="who in" style="--d:1.45s">${s.who}</div>
-      <div class="time in" style="--d:1.6s">${s.time}</div>
     </section>`;
     case 'award': return `<section class="slide s-award" style="--tier:${s.color};--glow:${s.color}33">
       <div class="cap in" style="--d:.2s">2027 TOP 10 CAMPAIGN</div>
@@ -605,8 +654,6 @@ function html(s, i){
     </section>`;
     case 'break': return `<section class="slide s-break">
       <h2 class="mich in" style="--d:.3s">BREAK TIME</h2>
-      <div class="clock in" style="--d:.7s" id="clock">10:00</div>
-      <p class="in" style="--d:1s"><b>14:45</b> 2부가 시작됩니다</p>
     </section>`;
     case 'closing': return `<section class="slide s-title" style="padding-top:250px">
       ${TITLE_IMGS}
@@ -760,7 +807,7 @@ function overlay(v, p){
 }
 
 /* ---------- 슬라이드 상태를 행성 목표값으로 ---------- */
-let cur = 0, clock = 0, last = performance.now(), scale = 1;
+let cur = 0, enteredAt = 0, clock = 0, last = performance.now(), scale = 1;
 const planetFor = i => { for (let k = i; k >= 0; k--) if (SLIDES[k].planet) return k === i ? {op:1, dim:0, ...SLIDES[k].planet} : {...SLIDES[k].planet, op:0, dim:.35}; return {p:0,x:1.5,y:.5,r:.3,op:0,dim:.35}; };
 const state = planetFor(0);
 const target = () => planetFor(cur);
@@ -778,11 +825,10 @@ function frame(now){
   const dt = min(100, now - last); last = now;
   if (!reduce) clock += dt/1000;
   const T = target();
-  const kPos = reduce ? 1 : 1 - Math.exp(-dt/1500);   // 위치·크기: 약 1.5초에 걸쳐 이동
-  const kP   = reduce ? 1 : 1 - Math.exp(-dt/2200);   // 행성 단계: 약 2.2초에 걸쳐 변신
-  for (const k of ['x','y','r','dim','op']) state[k] = lerp(state[k], T[k], kPos);
+  Object.assign(state, T);                                  // 시안: 슬라이드가 바뀌면 행성도 즉시 바뀜
+  if (SLIDES[cur].type === 'sec') state.op = clamp((now - enteredAt - 1350)/450);   // 간지: 앞으로 다가온 뒤 실제 행성으로 교체
   surface.style.opacity = fx.canvas.style.opacity = state.op.toFixed(3);
-  state.p = lerp(state.p, T.p, kP);
+  const liveImg = $('#orbit img.go'); if (liveImg) liveImg.style.opacity = (1 - state.op).toFixed(3);
 
   const p = state.p, v = camera(min(4.28, p), clock);
   v.x = state.x*W; v.y = state.y*H; v.r = state.r*H;
@@ -799,7 +845,6 @@ function frame(now){
     paint(v, Math.round(scale*8)/8);
     overlay(v, p);
   }
-  if (SLIDES[cur].type === 'sec') hud(p, v.sea);
 }
 
 async function initPlanet(){
@@ -813,13 +858,28 @@ const stage = $('#stage'), slides = [...document.querySelectorAll('.slide')];
 function fit(){ stage.style.transform = `scale(${min(innerWidth/W, innerHeight/H)})`; }
 addEventListener('resize', fit); fit();
 
-let breakTimer = null;
-function startBreak(){
-  clearInterval(breakTimer);
-  const el = $('#clock'), end = Date.now() + 10*60*1000;
-  const tick = () => { const s = max(0, Math.round((end - Date.now())/1000)); el.textContent = String(s/60|0).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
-  tick(); breakTimer = setInterval(tick, 500);
+
+
+/* ---------- 간지 행성 4개: 뒤에 흐리게 놓였다가, 해당 단계 행성이 앞으로 다가옴 ---------- */
+const ORBIT_SLOTS = [   // 단계별 자리 (화면 px, 지름)
+  {x:1330, y:250, d:120, img:'crisis'},
+  {x:1990, y:185, d:140, img:'scan'},
+  {x:2215, y:560, d:110, img:'terraform'},
+  {x:1990, y:905, d:150, img:'newworld'},
+];
+const orbit = $('#orbit');
+orbit.innerHTML = ORBIT_SLOTS.map((o, k) => `<div class="slot" style="left:${o.x}px;top:${o.y}px;width:${o.d}px;height:${o.d}px"></div><img data-k="${k}" src="assets/planet-${o.img}.png" alt="" style="--x:${o.x}px;--y:${o.y}px;--w:${o.d/.8}px">`).join('');
+const phaseIndex = p => p < 1.6 ? 0 : p < 2.5 ? 1 : p < 3.5 ? 2 : 3;
+function showOrbit(i){
+  const sl = SLIDES[i], on = sl.type === 'sec';
+  orbit.classList.toggle('show', on);
+  orbit.querySelectorAll('img').forEach(im => { im.classList.remove('go'); im.style.opacity = ''; });
+  if (!on) return;
+  const k = phaseIndex(sl.planet.p), im = orbit.querySelector(`img[data-k="${k}"]`);
+  im.style.setProperty('--fx', sl.planet.x*W + 'px'); im.style.setProperty('--fy', sl.planet.y*H + 'px'); im.style.setProperty('--fw', (sl.planet.r*H*2/.8) + 'px');
+  im.offsetWidth; im.classList.add('go');
 }
+const CONTENT_TYPES = ['blank','tcover','t-bullets','t-kpi','t-bar','t-line','t-table','t-compare','t-image','t-timeline'];
 
 function countUp(el){
   const to = +el.dataset.count, dec = String(to).includes('.') ? 1 : 0, t0 = performance.now() + (+el.dataset.delay || 0), dur = 1600;
@@ -833,12 +893,14 @@ function show(i){
   const s = slides[i];
   s.querySelectorAll('.in,.wipe,.flare').forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; });
   s.querySelectorAll('[data-count]').forEach(el => countUp(el));
-  cur = i;
+  cur = i; enteredAt = performance.now();
+  showOrbit(i);
+  $('#space').style.visibility = CONTENT_TYPES.includes(SLIDES[i].type) ? 'hidden' : 'visible';   // 내용 장표는 완전한 검정
+  $('#navno').textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
   $('#scrim').style.opacity = SLIDES[i].type === 'sec' ? 1 : 0;
   $('.logo').style.opacity = ['cover','title','closing','lucky','tcover'].includes(SLIDES[i].type) ? 0 : .92;
   $('#pager').textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
   $('#track').style.width = ((i+1)/slides.length*100) + '%';
-  if (SLIDES[i].type === 'break') startBreak(); else clearInterval(breakTimer);
   if (i > 0) $('#hint').style.opacity = 0;
   history.replaceState(null, '', '#' + (i+1));
 }
@@ -852,7 +914,9 @@ addEventListener('keydown', e => {
   else if (k === 'b' || k === 'B' || k === '.') $('#black').classList.toggle('on');
   else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 });
-addEventListener('click', e => show(cur + (e.clientX > innerWidth/4 ? 1 : -1)));
+addEventListener('click', e => { if (e.target.closest('#navbtns')) return; show(cur + (e.clientX > innerWidth/4 ? 1 : -1)); });
+$('#prev').addEventListener('click', () => show(cur - 1));
+$('#next').addEventListener('click', () => show(cur + 1));
 let idle; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2000); });
 
 const start = parseInt(location.hash.slice(1), 10);
