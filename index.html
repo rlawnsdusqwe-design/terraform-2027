@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRISIS TO TERRAFORM | 2027 전략미팅 진행 화면</title>
+<style>
+@font-face{font-family:"Pretendard";src:url("assets/PretendardVariable.woff2") format("woff2-variations");font-weight:45 920;font-display:block}
+@font-face{font-family:"Michroma";src:url("assets/michroma.ttf");font-display:block}
+:root{
+  --bg:#01040a;
+  --ink:#F2F6FC;
+  --ink-2:#A9B6CA;
+  --ink-3:#5E6B80;
+  --blue:#3D8BFF;
+  --tone:#FF9F5A;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:"Pretendard",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+body.idle{cursor:none}
+.viewport{position:fixed;inset:0;display:grid;place-items:center}
+.stage{position:relative;width:2400px;height:1080px;transform-origin:center;overflow:hidden;background:var(--bg)}
+
+/* ---------- 우주 배경 (홈페이지와 동일한 레이어) ---------- */
+#space,#space canvas,#nebula{position:absolute;pointer-events:none}
+#space{inset:0;isolation:isolate}
+#nebula{inset:-15%;width:130%;height:130%;background:#010410 url(assets/space.jpg) left center/cover;opacity:.55;animation:cloudDrift 46s ease-in-out infinite alternate}
+@keyframes cloudDrift{to{background-position:30% center}}
+#stars,#planet,#effects{inset:0;width:2400px;height:1080px}
+
+#space::after{content:"";position:absolute;inset:0;background:linear-gradient(#01041178,transparent 19%,transparent 80%,#01041188)}
+#dim{position:absolute;inset:0;background:#01040a;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+#scrim{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  background:linear-gradient(90deg,#010411 0%,#010411e6 26%,#01041180 44%,transparent 62%)}
+
+/* ---------- 공통 크롬 ---------- */
+.logo{position:absolute;left:90px;top:58px;width:210px;z-index:5;opacity:.92}
+.pager{position:absolute;right:90px;bottom:46px;z-index:5;font:14px Michroma;letter-spacing:.2em;color:var(--ink-3)}
+.track{position:absolute;left:0;right:0;bottom:0;height:2px;background:#ffffff0d;z-index:5}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3D8BFF55,#9FD0FF);transition:width .9s var(--ease)}
+.hint{position:absolute;left:90px;bottom:44px;z-index:5;font-size:16px;color:var(--ink-3);transition:opacity .8s}
+#black{position:absolute;inset:0;background:#000;z-index:50;opacity:0;pointer-events:none;transition:opacity .5s}
+#black.on{opacity:1}
+
+/* ---------- 슬라이드 ---------- */
+.slide{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .9s ease .15s}
+.mich{font-family:"Michroma",sans-serif;font-weight:400}
+
+/* 등장 모션 */
+.in{opacity:0;transform:translateY(34px);filter:blur(12px)}
+.on .in{animation:inUp 1.4s var(--ease) forwards;animation-delay:var(--d,.2s)}
+@keyframes inUp{to{opacity:1;transform:none;filter:blur(0)}}
+.wipe{clip-path:inset(0 100% 0 0)}
+.on .wipe{animation:wipe 1.6s var(--ease) forwards;animation-delay:var(--d,.2s)}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+.flare{display:block;margin:0 auto;opacity:0;transform:scaleX(.1)}
+.on .flare{animation:flareIn 1.8s var(--ease) forwards;animation-delay:var(--d,.6s)}
+@keyframes flareIn{to{opacity:1;transform:none}}
+
+/* 렌즈 플레어 가로선 */
+.line{position:relative;height:2px;width:1100px;margin:0 auto;background:linear-gradient(90deg,transparent,#cfe4ff 50%,transparent)}
+.line::after{content:"";position:absolute;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,#fff,#bfe0ff88 18%,transparent 70%);filter:blur(1px)}
+
+/* ---------- 1. 대기 화면 / 메인 타이틀 ---------- */
+.s-title{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:120px}
+.s-title .t1{width:730px}
+.s-title .t2{width:927px;margin-top:22px}
+.s-title .t-flare{width:775px;margin-top:10px}
+.s-title .t-sub{width:588px;margin-top:18px}
+.s-title .when{margin-top:30px;font-size:30px;font-weight:600;letter-spacing:-.01em}
+.s-title .where{margin-top:8px;font-size:24px;color:var(--ink-2)}
+.suit{position:absolute;left:50%;bottom:-340px;width:860px;transform:translateX(-50%);animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateX(-50%) translateY(-22px) rotate(-1.2deg)}}
+.suitwrap{position:absolute;inset:0;z-index:-1;opacity:0}
+.on .suitwrap{animation:suitIn 2.4s var(--ease) forwards .1s}
+@keyframes suitIn{from{opacity:0;transform:translateY(80px) scale(.94)}to{opacity:1;transform:none}}
+.s-title .lede{margin-top:40px;font-size:40px;font-weight:600;letter-spacing:.12em}
+.s-title .lede b{color:var(--blue);font-weight:700}
+
+/* ---------- 2. LUCKY DRAW ---------- */
+.s-lucky{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.s-lucky h2{font-size:150px;letter-spacing:.06em;line-height:1;text-shadow:0 0 60px #3d8bff66}
+.s-lucky .line{margin-top:46px}
+.s-lucky p{margin-top:44px;font:24px Michroma;letter-spacing:.5em;color:var(--ink-2)}
+.s-lucky .logo-c{width:300px;margin-top:70px;opacity:.85}
+
+/* ---------- 3. 간지 ---------- */
+.s-sec .txt{position:absolute;left:210px;top:50%;transform:translateY(-52%);width:860px}
+.kicker{display:flex;align-items:center;gap:18px;font:20px Michroma;letter-spacing:.24em;color:var(--tone)}
+.kicker::before{content:"";width:48px;height:2px;background:currentColor;box-shadow:0 0 12px currentColor}
+.phase{font:84px Michroma;white-space:nowrap;letter-spacing:.02em;line-height:1;margin-top:26px;color:var(--tone);text-shadow:0 0 50px color-mix(in srgb,var(--tone) 45%,transparent)}
+.s-sec h2{font-size:92px;font-weight:800;letter-spacing:-.035em;line-height:1.12;margin-top:44px}
+.s-sec .who{display:flex;align-items:center;gap:26px;margin-top:52px;font-size:40px;font-weight:600}
+.s-sec .who::before{content:"";width:6px;height:46px;background:var(--tone);border-radius:3px}
+.s-sec .time{margin-top:22px;font:20px Michroma;letter-spacing:.14em;color:var(--ink-2)}
+.hud{position:absolute;left:210px;bottom:92px;display:flex;color:#afbbcc;font-size:17px}
+.hud>div{padding:0 30px;min-width:150px;border-left:1px solid #a0bee622}
+.hud>div:first-child{padding-left:0;border-left:0}
+.hud em{display:block;font:13px Michroma;font-style:normal;letter-spacing:.2em;color:var(--ink-3);margin-bottom:8px}
+.hud b{display:block;font:30px Michroma;color:var(--tone);margin-top:10px}
+.hud i{display:block;height:3px;margin-top:12px;background:#ffffff14;border-radius:2px;overflow:hidden}
+.hud i::after{content:"";display:block;height:100%;width:calc(var(--v,0) * 100%);background:var(--tone);box-shadow:0 0 10px var(--tone);transition:width 1.4s var(--ease)}
+.nav{position:absolute;right:80px;top:50%;transform:translateY(-50%);display:grid;gap:30px;font:15px Michroma;letter-spacing:.16em;color:var(--ink-3);text-align:right}
+.nav span{transition:color .8s}
+.nav span.cur{color:var(--tone)}
+.nav span.cur::after{content:"";display:inline-block;width:10px;height:10px;border:2px solid currentColor;border-radius:50%;margin-left:14px;vertical-align:1px;box-shadow:0 0 10px currentColor}
+
+/* 그랜드 오픈 */
+.s-grand{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:150px}
+.s-grand .kicker{justify-content:center}
+.s-grand .kicker::before{display:none}
+.s-grand .big{font:150px Michroma;line-height:1;letter-spacing:.04em;margin-top:34px;
+  background:linear-gradient(90deg,#9FD0FF,#fff 45%,#FFD89C);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px #ffd89c55)}
+.s-grand h2{font-size:64px;font-weight:800;letter-spacing:-.03em;margin-top:44px}
+.s-grand .who{margin-top:30px;font-size:36px;font-weight:600;color:var(--ink-2)}
+.s-grand .time{margin-top:20px;font:18px Michroma;letter-spacing:.14em;color:var(--ink-3)}
+
+/* ---------- 4. 시상 / 임명 ---------- */
+.s-award .photo{position:absolute;left:430px;top:150px;width:540px;height:720px;border-radius:28px;
+  border:2px dashed #a9b6ca55;background:linear-gradient(160deg,#ffffff0d,#ffffff03);display:grid;place-content:center;text-align:center;color:var(--ink-3);font-size:26px}
+.s-award .photo b{display:block;font:20px Michroma;letter-spacing:.2em;margin-bottom:14px}
+.s-award .photo::after{content:"";position:absolute;inset:-30px;border-radius:40px;background:radial-gradient(closest-side,var(--glow,#3d8bff33),transparent);z-index:-1}
+.s-award .info{position:absolute;left:1110px;top:46%;transform:translateY(-50%);width:880px}
+.tier{font:26px Michroma;letter-spacing:.3em;color:var(--tier,#9FD0FF)}
+.rank{font:200px Michroma;line-height:1;margin-top:20px;letter-spacing:.02em;color:#fff;text-shadow:0 0 60px var(--tier,#9FD0FF)}
+.rank small{font-size:60px;letter-spacing:.1em;color:var(--ink-2);margin-right:18px}
+.s-award .name{font-size:96px;font-weight:800;letter-spacing:-.03em;margin-top:40px}
+.s-award .name span{font-size:48px;font-weight:600;color:var(--ink-2);margin-left:20px}
+.s-award .org{font-size:32px;color:var(--ink-2);margin-top:14px}
+.s-award .mip{margin-top:40px;display:inline-flex;gap:22px;align-items:baseline;padding:22px 36px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0a;font-size:34px;font-weight:700}
+.s-award .mip em{font:18px Michroma;font-style:normal;letter-spacing:.2em;color:var(--ink-3)}
+.s-award .cap{position:absolute;right:80px;top:64px;font:16px Michroma;letter-spacing:.24em;color:var(--ink-3)}
+.stars3{font-size:34px;letter-spacing:.3em;color:var(--tier);margin-bottom:6px}
+
+.s-group{display:flex;flex-direction:column;align-items:center;padding-top:150px;text-align:center}
+.s-group h2{font-size:80px;font-weight:800;letter-spacing:-.03em;margin-top:20px}
+.s-group .row{display:flex;gap:56px;margin-top:70px}
+.s-group .card{width:360px}
+.s-group .ph{height:400px;border-radius:24px;border:2px dashed #a9b6ca55;background:linear-gradient(160deg,#ffffff0d,#ffffff03);display:grid;place-content:center;color:var(--ink-3);font-size:22px}
+.s-group .nm{margin-top:26px;font-size:40px;font-weight:700}
+.s-group .sb{margin-top:8px;font-size:26px;color:var(--ink-2)}
+
+/* ---------- 5. 휴식 / 클로징 ---------- */
+.s-break{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.s-break h2{font-size:140px;letter-spacing:.05em;line-height:1}
+.s-break .clock{font:180px Michroma;margin-top:60px;letter-spacing:.04em;color:#cfe4ff;text-shadow:0 0 50px #3d8bff66}
+.s-break p{margin-top:40px;font-size:36px;color:var(--ink-2);font-weight:500}
+.s-break p b{color:var(--ink);font-weight:700}
+
+
+/* =================== 내용 장표 (템플릿) =================== */
+.cs{padding:150px 210px 120px}
+.cs .chd{position:relative}
+.crumb{display:flex;align-items:center;gap:16px;font-size:26px;font-weight:600;color:var(--ink-2)}
+.crumb::before{content:"";width:5px;height:26px;border-radius:3px;background:var(--blue)}
+.cs h2{font-size:66px;font-weight:800;letter-spacing:-.03em;margin-top:18px;line-height:1.15}
+.tno{position:absolute;right:0;top:4px;font:16px Michroma;letter-spacing:.24em;color:var(--ink-3)}
+.body{position:absolute;left:210px;right:210px;top:360px;bottom:130px}
+.foot{position:absolute;left:210px;bottom:44px;font:14px Michroma;letter-spacing:.3em;color:#3d4a60}
+.glass{background:linear-gradient(160deg,#ffffff0c,#ffffff04);border:1px solid #ffffff14;border-radius:28px}
+
+/* 빈 내용 */
+.blankbox{position:absolute;inset:0;border:2px dashed #a9b6ca40;border-radius:32px;display:grid;place-content:center;text-align:center}
+.blankbox b{font-size:44px;font-weight:700;color:var(--ink-2)}
+.blankbox p{margin-top:18px;font-size:28px;color:var(--ink-3);line-height:1.6}
+
+/* 01 글머리표 */
+.bl{display:grid;grid-template-columns:1fr 1fr;gap:28px;height:100%}
+.bl>div{padding:44px 52px;display:flex;gap:34px}
+.bl .n{font:34px Michroma;color:var(--blue);padding-top:6px}
+.bl b{display:block;font-size:42px;font-weight:700;letter-spacing:-.02em}
+.bl span{display:block;margin-top:16px;font-size:29px;line-height:1.55;color:var(--ink-2)}
+
+/* 02 KPI */
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);height:100%;align-items:center}
+.kpi>div{padding:0 60px;border-left:1px solid #ffffff18;height:72%;display:flex;flex-direction:column;justify-content:center}
+.kpi>div:first-child{border-left:0;padding-left:0}
+.kpi .v{font-size:190px;font-weight:800;letter-spacing:-.05em;line-height:1;font-feature-settings:"tnum"}
+.kpi .v small{font-size:64px;font-weight:700;margin-left:8px;color:var(--ink-2)}
+.kpi .l{font-size:38px;font-weight:700;margin-top:30px}
+.kpi .no2{font-size:26px;color:var(--ink-3);margin-top:12px}
+.kpi>div:first-child .v{color:#9FD0FF}
+
+/* 03 막대 */
+.bars2{position:absolute;inset:0 0 70px 0;display:flex;align-items:flex-end;justify-content:center;gap:130px;border-bottom:2px solid #ffffff22}
+.bars2 .grid{position:absolute;inset:0;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),#ffffff0d calc(25% - 1px) 25%)}
+.bc{position:relative;width:230px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bc .bv{font-size:52px;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;opacity:0}
+.on .bc .bv{animation:inUp .8s var(--ease) forwards;animation-delay:calc(var(--d) + .7s)}
+.bc .bb{width:100%;height:0;border-radius:14px 14px 4px 4px;background:#3F4E6B;transition:height 1.4s var(--ease) var(--d)}
+.on .bc .bb{height:var(--h)}
+.bc.hi .bb{background:linear-gradient(180deg,#6FB0FF,#2F6FE0);box-shadow:0 0 60px #3d8bff55}
+.bc.hi .bv{color:#9FD0FF}
+.bc .bx{position:absolute;bottom:-62px;font-size:28px;font-weight:600;color:var(--ink-2)}
+.unit{position:absolute;left:0;top:-6px;font-size:24px;color:var(--ink-3)}
+
+/* 04 꺾은선 */
+.linebox{position:absolute;inset:0}
+.linebox svg{width:100%;height:100%;overflow:visible}
+.linebox .gl{stroke:#ffffff10;stroke-width:1.5}
+.linebox .path{fill:none;stroke:#6FB0FF;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4000;stroke-dashoffset:4000}
+.on .linebox .path{animation:draw 2.4s var(--ease) forwards .4s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.linebox .area{opacity:0}
+.on .linebox .area{animation:fadeIn 1.4s ease forwards 1.4s}
+@keyframes fadeIn{to{opacity:1}}
+.linebox .dot{fill:#01040a;stroke:#9FD0FF;stroke-width:4;opacity:0}
+.on .linebox .dot{animation:fadeIn .4s ease forwards;animation-delay:var(--d)}
+.linebox text{fill:#A9B6CA;font-size:26px;font-family:Pretendard}
+.linebox .call{fill:#fff;font-size:46px;font-weight:800}
+
+/* 05 표 */
+.tbl2{width:100%;border-collapse:collapse;font-size:36px}
+.tbl2 th{font-size:26px;font-weight:600;color:var(--ink-3);text-align:left;padding:0 36px 22px;border-bottom:2px solid #ffffff26}
+.tbl2 td{padding:34px 36px;border-bottom:1px solid #ffffff12;font-weight:500}
+.tbl2 td:first-child{font-weight:700}
+.tbl2 td:nth-child(2){color:var(--ink-2)}
+.tbl2 td:last-child,.tbl2 th:last-child{text-align:right}
+.tbl2 td:last-child{color:#9FD0FF;font-weight:800}
+.tbl2 tbody tr{opacity:0;transform:translateY(20px)}
+.on .tbl2 tbody tr{animation:inUp .8s var(--ease) forwards;animation-delay:var(--d)}
+
+/* 06 비교 */
+.cmp{display:grid;grid-template-columns:1fr 140px 1fr;align-items:stretch;height:100%}
+.cmp .side{padding:56px 64px}
+.cmp .side.after{border-color:#3d8bff66;box-shadow:0 0 80px #3d8bff22 inset}
+.cmp .tag{font:22px Michroma;letter-spacing:.3em;color:var(--ink-3)}
+.cmp .after .tag{color:#9FD0FF}
+.cmp h3{font-size:50px;font-weight:800;margin-top:20px;letter-spacing:-.02em}
+.cmp ul{list-style:none;margin-top:40px;display:grid;gap:26px}
+.cmp li{font-size:32px;color:var(--ink-2);padding-left:36px;position:relative}
+.cmp li::before{content:"";position:absolute;left:0;top:.55em;width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.cmp .after li{color:var(--ink)}
+.cmp .after li::before{background:#3D8BFF;border-color:#3D8BFF;box-shadow:0 0 12px #3D8BFF}
+.cmp .arr{display:grid;place-items:center;font-size:56px;color:#9FD0FF}
+
+/* 07 이미지 */
+.imgl{display:grid;grid-template-columns:1.25fr 1fr;gap:80px;height:100%}
+.imgph{border:2px dashed #a9b6ca40;border-radius:28px;display:grid;place-content:center;text-align:center;color:var(--ink-3);font-size:26px;background:#ffffff05}
+.imgph b{display:block;font:20px Michroma;letter-spacing:.2em;margin-bottom:12px}
+.imgl h3{font-size:54px;font-weight:800;letter-spacing:-.02em;margin-top:30px}
+.imgl p{font-size:30px;line-height:1.6;color:var(--ink-2);margin-top:26px}
+.imgl ul{list-style:none;margin-top:40px;display:grid;gap:20px}
+.imgl li{font-size:32px;font-weight:600;padding:22px 30px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff12}
+
+/* 08 타임라인 */
+.tl{position:absolute;left:0;right:0;top:44%}
+.tl .rail{height:3px;background:linear-gradient(90deg,#3d8bff,#9fd0ff);transform:scaleX(0);transform-origin:left;box-shadow:0 0 16px #3d8bff88}
+.on .tl .rail{animation:rail 2s var(--ease) forwards .3s}
+@keyframes rail{to{transform:none}}
+.tl .st{position:absolute;top:0;transform:translateX(-50%);text-align:center;width:300px}
+.tl .st i{position:absolute;left:50%;top:-12px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#01040a;border:4px solid #9FD0FF;box-shadow:0 0 18px #3d8bff;opacity:0;transform:scale(.3)}
+.on .tl .st i{animation:pop .6s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:var(--d)}
+@keyframes pop{to{opacity:1;transform:none}}
+.tl .st .m{position:absolute;bottom:40px;left:0;right:0;font:34px Michroma;color:#9FD0FF}
+.tl .st .e{position:absolute;top:44px;left:0;right:0;font-size:32px;font-weight:700}
+
+/* 템플릿 표지 */
+.s-tcover{display:flex;flex-direction:column;justify-content:center;padding:0 210px}
+.s-tcover .k{font:22px Michroma;letter-spacing:.3em;color:#9FD0FF}
+.s-tcover h2{font-size:110px;font-weight:800;letter-spacing:-.04em;margin-top:30px}
+.s-tcover p{font-size:34px;color:var(--ink-2);margin-top:30px;line-height:1.6}
+.s-tcover ol{margin-top:60px;display:grid;grid-template-columns:repeat(4,auto);gap:20px 70px;justify-content:start;list-style:none;font-size:30px;color:var(--ink-2)}
+.s-tcover ol b{font:22px Michroma;color:#9FD0FF;margin-right:16px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="viewport">
+<div class="stage" id="stage">
+
+  <div id="space">
+    <div id="nebula"></div>
+    <canvas id="stars" width="2400" height="1080"></canvas>
+    <canvas id="planet" width="2400" height="1080"></canvas>
+    <canvas id="effects" width="2400" height="1080"></canvas>
+  </div>
+  <div id="scrim"></div>
+  <div id="dim"></div>
+
+  <img class="logo" src="assets/logo-white.png" alt="Rich Divine">
+
+  <div id="slides"></div>
+
+  <div class="hint" id="hint">→ 다음 &nbsp; ← 이전 &nbsp; F 전체 화면 &nbsp; B 화면 암전</div>
+  <div class="pager" id="pager"></div>
+  <div class="track"><i id="track"></i></div>
+  <div id="black"></div>
+</div>
+</div>
+
+<script id="fragment" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2 size, center;
+uniform float radius, time, cool, scan, sweep, sea, green, lightAngle, network, distanceToEye;
+uniform mat3 basis;
+uniform sampler2D terrain, vapor;
+out vec4 pixel;
+const float PI=3.14159265;
+float sat(float x){return clamp(x,0.,1.);}
+vec2 globe(vec3 v){return vec2(atan(v.x,v.z)*(.5/PI),.5-asin(clamp(v.y,-1.,1.))/PI);}
+float grid(float x){
+ return 1.-smoothstep(.0,max(.0005,fwidth(x)*1.05),abs(fract(x+.5)-.5));
+}
+float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
+void main(){
+ vec2 xy=(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-center)*vec2(1,-1)/radius;
+ float r=length(xy),edge=r-1.,aa=1./radius;
+ vec3 sun=normalize(vec3(cos(lightAngle),sin(lightAngle),mix(.34,.61,sea)));
+ vec3 tint=mix(vec3(1.,.295,.065),vec3(.08,.58,1.),cool);
+ float hot=pow(sat(dot(normalize(xy+1e-6),normalize(sun.xy))),4.);
+ if(edge>=.115){pixel=vec4(0.);return;}
+ if(edge>aa){
+  float glow=(.83*exp(-edge*92.)+.29*exp(-edge*18.)+.075*exp(-edge*5.))*(.25+hot*.83);
+  float alpha=min(.84,glow)*(1.-smoothstep(.038,.11,edge));
+  pixel=vec4(min(tint*1.14,vec3(1.))*alpha,alpha);return;
+ }
+ // Ray intersection with a unit sphere, in an off-axis perspective frustum.
+ float D=distanceToEye;
+ vec3 ray=normalize(vec3(xy,-sqrt(D*D-1.)));
+ float chord=sqrt(max(0.,1.-D*D*dot(ray.xy,ray.xy)));
+ vec3 N=normalize(vec3(0,0,D)+ray*(-ray.z*D-chord));
+ vec3 world=basis*N;
+ vec2 uv=globe(world);
+ vec2 gx=fract(dFdx(uv)+.5)-.5,gy=fract(dFdy(uv)+.5)-.5;
+ vec3 map=textureGrad(terrain,uv,gx*.75,gy*.75).rgb;
+ float height=map.r, vein=map.g*map.g, rock=map.b;
+ float wet=smoothstep(.12,.89,sea);
+ float coast=mix(.04,.522,wet);
+ float channel=smoothstep(.18,.6,sea)*smoothstep(.14,.48,vein);
+ float water=max(channel,1.-smoothstep(coast-.004,coast+.006,height));
+ float shade=dot(N,sun);
+ float daylight=smoothstep(-.24,.32,shade);
+ float h=(height*.67+rock*.095-vein*.08)*(1.-water*.9)+water*coast*.60;
+ vec2 slope=vec2(dFdx(h),dFdy(h))*min(radius*.035,17.);
+ vec3 normal=normalize(N-(vec3(slope,0.)-N*dot(slope,N.xy))*.72);
+ float direct=max(0.,dot(normal,sun));
+ float diffuse=(.045+.25*daylight+.88*direct*daylight);
+ // Fine mineral grain from a second sampling scale of the same noise field
+ float grit=textureGrad(terrain,uv*5.0,gx*5.,gy*5.).b-.5;
+ float rough=.47+rock*.95+grit*.27;
+ vec3 basalt=mix(vec3(.055,.052,.063),vec3(.56,.52,.49),sat(height*.73+rock*.4));
+ vec3 col=basalt*diffuse*rough*vec3(1.08,.96,.93);
+ float pulse=.94+.10*sin(time*2.+height*31.+rock*6.);
+ float fire=vein*pulse*(1.-.86*cool)*(1.-smoothstep(.01,.55,sea+height*.13));
+ col+=vec3(1.75,.25,.029)*pow(fire,.79)+vec3(1.3,.88,.22)*smoothstep(.36,.85,fire);
+ // Cirrus and its displaced shadow follow an independent orbital layer.
+ vec3 air=normalize(N-ray*(.012/max(chord,.18)));
+ vec2 wind=vec2(time*.00095,0);
+ vec2 cUV=globe(basis*air)+wind;
+ vec2 cx=fract(dFdx(cUV)+.5)-.5,cy=fract(dFdy(cUV)+.5)-.5;
+ float clouds=textureGrad(vapor,cUV,cx,cy).r;
+ float shadow=textureGrad(vapor,cUV+vec2(.003,.001),cx,cy).r;
+ float frost=smoothstep(.73,.93,abs(world.y)+rock*.085);
+ if(sea>0.){
+  float plants=smoothstep(.04,.63,green*1.28+rock*.27-(height-.43)*1.73);
+  vec3 soil=mix(vec3(.63,.49,.32),mix(vec3(.038,.28,.135),vec3(.48,.73,.195),rock),plants);
+  soil=mix(soil,vec3(.91,.92,.90),smoothstep(.71,.85,height+rock*.065)*green);
+  vec3 ocean=mix(vec3(.005,.055,.16),vec3(.024,.28,.48),smoothstep(.18,.55,height));
+  ocean+=vec3(.04,.46,.39)*exp(-abs(coast-height)*68.)+vec3(0,.19,.22)*channel;
+  float shine=pow(sat(dot(N,normalize(sun-ray))),65.);
+  ocean+=vec3(1.,.87,.59)*shine*(.59+rock*.22);
+  vec3 earth=mix(soil*rough*diffuse,ocean*(.085+daylight*.32+max(shade,0.)*.95),water);
+  earth=mix(earth,vec3(.9,.98,1.)*diffuse,frost*green);
+  float city=smoothstep(.54,.86,rock+grit*.69)*exp(-abs(height-.56)*21.)*(1.-water);
+  earth+=vec3(1.,.61,.22)*city*(1.-daylight)*2.1*network;
+  col=mix(col,earth,smoothstep(.0,.58,sea));
+ }
+ float wisp=textureGrad(vapor,cUV*2.6-wind,cx*2.6,cy*2.6).r;
+ clouds=sat(clouds*(.81+.32*wisp)+wisp*.085);
+ float cloudPower=.10+.84*green;
+ col*=1.-shadow*.57*cloudPower;
+ col=mix(col,vec3(.98,.99,1.)*(.045+daylight*.35+max(shade,0.)*.83)*(.86+.27*(clouds-shadow)),clouds*cloudPower);
+ if(scan>0.){
+  float g=max(grid(uv.x*32.),grid(uv.y*16.));
+  float a=world.y-sweep;
+  float read=smoothstep(-.04,.04,a);
+  col=mix(col,vec3(.025,.21,.44)*(.32+diffuse*rough*1.7)+vec3(.024,.12,.20)*sin(height*145.),scan*(.62+.33*read));
+  col+=scan*vec3(.08,.74,1.)*(g*(.16+.35*read)+exp(-abs(a)*18.)*.34+exp(-abs(a)*220.)*2.3);
+ }
+ float dots=smoothstep(.01,.195,sea)*(1.-smoothstep(.2,.69,sea));
+ vec2 cell=fract(uv*vec2(300.,150.))-.5;
+ col=mix(col,col*.29+vec3(.18,.85,1.)*(1.-smoothstep(.1,.32,length(cell)))*(.42+daylight),dots*.87);
+ float rim=pow(1.-chord,3.);
+ col+=tint*(rim*(.32+1.4*daylight)*mix(.46,1.,cool)+(.04+.12*sea)*daylight*pow(1.-chord,1.3));
+ col+=vec3(1.,.95,.87)*hot*pow(1.-chord,9.)*.54;
+ col+=vec3(.007,.012,.026)+(rand(gl_FragCoord.xy)-.5)*.012;
+ float aurora=exp(-abs(abs(world.y)-.823-.027*sin(uv.x*45.+time*.39)-.014*sin(uv.x*69.))*58.);
+ col+=network*aurora*(1.-daylight)*vec3(.018,.47,.33)*(.56+.4*sin(uv.x*380.+time));
+ pixel=vec4(clamp(col,0.,1.),1.);
+}
+</script>
+<script src="textures.js"></script>
+<script>
+/* =====================================================================
+   슬라이드 데이터 — 이름, 시간, 발표자는 여기서 고치면 됩니다.
+   planet: p = 행성 단계 (0 대기, 1 CRISIS, 2 SCAN, 3 TERRAFORM, 4 NEW WORLD)
+           x, y = 화면 위치(0~1), r = 크기(화면 높이 대비), dim = 어둡게(0~1)
+   ===================================================================== */
+const RIGHT = {x:.76, y:.5, r:.25};
+const CONTENT = (crumb, who) => ({type:'blank', crumb, who});
+const SECTION = (title, who, time, p, part) => ({type:'sec', title, who, time, part, planet:{p, ...RIGHT}});
+const AWARD = (rank, tier, color) => ({type:'award', rank, tier, color, planet:{p:3.05, x:.5, y:1.88, r:1.05, dim:.15}});
+
+const SLIDES = [
+  {type:'cover',  planet:{p:0,   x:1.48, y:.59, r:.33}},
+  {type:'lucky',  label:'1부 오프닝', planet:{p:.9, x:.5, y:.5, r:.34, dim:.45}},
+  {type:'title',  lede:'위기의 파도를 타고 새로움을 개척하다', planet:{p:.75, x:.5, y:1.78, r:1.0}},
+
+  SECTION('CEO 전략발표', '여종주 대표', '13:35 – 13:50', 1.0, 1),
+  CONTENT('CEO 전략발표', '여종주 대표'),
+  SECTION('본사 사업계획', '최기철 대표', '13:50 – 14:05', 1.25, 1),
+  CONTENT('본사 사업계획', '최기철 대표'),
+  SECTION('리치디바인 인프라<br>The Answer', '엄창현 본부장', '14:05 – 14:20', 1.9, 1),
+  CONTENT('리치디바인 인프라: The Answer', '엄창현 본부장'),
+  SECTION('2027 조직 소개<br>및 임명식', '여종주 대표', '14:20 – 14:35', 2.15, 1),
+  CONTENT('2027 조직 소개', '여종주 대표'),
+  {type:'appoint', planet:{p:2.15, x:.5, y:1.88, r:1.05, dim:.15}},
+
+  {type:'break', planet:{p:2.3, x:.5, y:.5, r:.32, dim:.55}},
+  {type:'title', lede:'2부를 시작합니다', part2:true, planet:{p:2.6, x:.5, y:1.78, r:1.0}},
+  {type:'lucky', label:'2부 오프닝', planet:{p:2.7, x:.5, y:.5, r:.34, dim:.45}},
+
+  SECTION('TOP 10<br>캠페인 시상', '여종주 대표 &nbsp;·&nbsp; 단장', '14:50 – 15:00', 2.85, 2),
+  AWARD(10,'BRONZE','#E3A877'), AWARD(9,'BRONZE','#E3A877'), AWARD(8,'BRONZE','#E3A877'),
+  AWARD(7,'SILVER','#CFD8E6'), AWARD(6,'SILVER','#CFD8E6'), AWARD(5,'SILVER','#CFD8E6'),
+  AWARD(4,'GOLD','#F5D27A'),   AWARD(3,'GOLD','#F5D27A'),   AWARD(2,'GOLD','#F5D27A'),
+  AWARD(1,'CHAMPION','#FFE7A8'),
+  {type:'campaign', planet:{p:3.05, x:.5, y:1.95, r:1.05, dim:.15}},
+
+  SECTION('2027<br>행사·캠페인', '단장', '15:00 – 15:10', 3.05, 2),
+  CONTENT('2027 행사·캠페인', '단장'),
+  SECTION('2027<br>교육과정 안내', '단장', '15:10 – 15:25', 3.35, 2),
+  CONTENT('2027 교육과정 안내', '단장'),
+  SECTION('메이저 증권사<br>협업 인프라 소개', '증권사 A', '15:25 – 15:35', 3.65, 2),
+  CONTENT('메이저 증권사 협업 인프라 소개', '증권사 A'),
+  SECTION('블랙아이언<br>프로젝트 안내', '증권사 B', '15:35 – 15:45', 3.9, 2),
+  CONTENT('블랙아이언 프로젝트 안내', '증권사 B'),
+  {type:'grand', title:'2027 전문직 특화 패밀리오피스', who:'김태우 수석', time:'15:45 – 16:25', planet:{p:4.05, x:.5, y:.79, r:.2}},
+  CONTENT('2027 전문직 특화 패밀리오피스 그랜드 오픈', '김태우 수석'),
+  SECTION('마무리', '여종주 대표', '16:25 – 16:30', 4.15, 2),
+  CONTENT('마무리', '여종주 대표'),
+  {type:'lucky', label:'클로징', planet:{p:4.15, x:.5, y:.5, r:.34, dim:.45}},
+  {type:'closing', planet:{p:4.2, x:.5, y:1.78, r:1.0}},
+
+  /* ===== 템플릿 모음: 아래 장표를 복사해 각 세션의 CONTENT 자리에 넣어 쓰세요 ===== */
+  {type:'tcover'},
+  {type:'t-bullets', crumb:'세션명', title:'핵심 메시지를 한 줄로 적는 자리', no:'01',
+    items:[['첫 번째 포인트','설명은 한두 줄로 짧게 적어 주세요. 한 줄은 40자 안쪽이 읽기 좋습니다.'],
+           ['두 번째 포인트','숫자나 고유명사가 있으면 앞쪽에 두면 눈에 잘 들어옵니다.'],
+           ['세 번째 포인트','항목은 3~5개가 적당합니다.'],
+           ['네 번째 포인트','마지막 항목에 결론이나 요청을 두면 흐름이 정리됩니다.']]},
+  {type:'t-kpi', crumb:'세션명', title:'숫자로 보여주는 성과', no:'02',
+    stats:[[450,'명','협업 네트워크','2026년 대비 +50%'],[34,'건','연간 행사','2025년 22건'],[99.9,'%','직원 만족도','2025년 80%']]},
+  {type:'t-bar', crumb:'세션명', title:'연도별 비교 막대 그래프', no:'03', unit:'명',
+    bars:[['2024',300],['2025',400],['2026',600],['2027 목표',800]]},
+  {type:'t-line', crumb:'세션명', title:'월별 추이 꺾은선 그래프', no:'04', unit:'억원',
+    points:[12,14,13,17,19,18,22,25,24,28,31,35]},
+  {type:'t-table', crumb:'세션명', title:'항목별 비교 표', no:'05',
+    head:['구분','2026','2027','변화'],
+    rows:[['협업 네트워크','400명','600명','+50%'],['연간 행사','22건','34건','+55%'],['교육과정','8개','12개','+4개'],['VVIP 세미나','1회','3회','+2회']]},
+  {type:'t-compare', crumb:'세션명', title:'전후 비교 (BEFORE / AFTER)', no:'06',
+    left:['BEFORE','기존 방식',['개별 영업 중심','시즌마다 반복되는 업무','플랫폼에 의존하는 고객 유입']],
+    right:['AFTER','2027 리치디바인',['450명 협업 네트워크','AI 시대에도 대체되지 않는 교육','VVIP가 먼저 찾아오는 컨설팅']]},
+  {type:'t-image', crumb:'세션명', title:'이미지와 설명', no:'07',
+    head2:'이미지 제목 자리', body:'사진, 화면 캡처, 포스터 같은 이미지를 왼쪽에 넣고 오른쪽에 설명을 적는 레이아웃입니다.',
+    items:['핵심 특징 하나','핵심 특징 둘','핵심 특징 셋']},
+  {type:'t-timeline', crumb:'세션명', title:'2027 연간 일정 (타임라인)', no:'08',
+    steps:[['1월','전략미팅'],['2월','VVIP 세미나'],['4월','교육과정 개강'],['6월','상반기 시상'],['9월','5th VCC'],['12월','연말 결산']]},
+];
+
+const PHASES = [
+  {n:'01', name:'CRISIS',    tone:'#FF9F5A'},
+  {n:'02', name:'SCAN',      tone:'#70E2FF'},
+  {n:'03', name:'TERRAFORM', tone:'#8BF6D1'},
+  {n:'04', name:'NEW WORLD', tone:'#FFD89C'},
+];
+const phaseOf = p => PHASES[p < 1.6 ? 0 : p < 2.5 ? 1 : p < 3.5 ? 2 : 3];
+
+/* ---------- 슬라이드 HTML ---------- */
+const TITLE_IMGS = `<img class="t1 in" style="--d:.5s" src="assets/t-l1.png" alt="CRISIS TO">
+  <img class="t2 in" style="--d:.75s" src="assets/t-l2.png" alt="TERRAFORM">
+  <img class="t-flare flare" style="--d:1.2s" src="assets/t-flare.png" alt="">
+  <img class="t-sub in" style="--d:1.5s" src="assets/t-sub.png" alt="2027 RICH DIVINE STRATEGY MEETING">`;
+
+const FOOT = `<div class="foot">2027 RICH DIVINE STRATEGY MEETING</div>`;
+const chead = s => `<div class="chd"><div class="crumb in" style="--d:.15s">${s.crumb}</div><h2 class="in" style="--d:.25s">${s.title || '페이지 제목 자리'}</h2>${s.no ? `<div class="tno in" style="--d:.2s">TEMPLATE ${s.no}</div>` : ''}</div>`;
+function html(s, i){
+  const P = s.planet ? phaseOf(s.planet.p) : PHASES[0];
+  switch (s.type){
+
+    case 'blank': return `<section class="slide cs">
+      ${chead(s)}
+      <div class="body"><div class="blankbox in" style="--d:.4s"><div><b>발표 내용 영역</b>
+        <p>맨 뒤 템플릿 모음에서 레이아웃을 골라 이 자리에 넣어 주세요.<br>${s.who}</p></div></div></div>
+      ${FOOT}</section>`;
+    case 'tcover': return `<section class="slide s-tcover">
+      <div class="k in" style="--d:.2s">CONTENT TEMPLATES</div>
+      <h2 class="in" style="--d:.35s">내용 장표 템플릿 모음</h2>
+      <p class="in" style="--d:.5s">각 세션의 "발표 내용 영역" 장표를 아래 레이아웃으로 바꿔 쓰세요.<br>글자, 숫자, 그래프 값은 모두 예시입니다.</p>
+      <ol class="in" style="--d:.7s">${['글머리표','큰 숫자','막대 그래프','꺾은선 그래프','표','전후 비교','이미지와 설명','타임라인'].map((t,k)=>`<li><b>0${k+1}</b>${t}</li>`).join('')}</ol>
+    </section>`;
+    case 't-bullets': return `<section class="slide cs">${chead(s)}
+      <div class="body"><div class="bl">${s.items.map(([t,d],k)=>`<div class="glass in" style="--d:${.4+k*.15}s"><div class="n">0${k+1}</div><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></div>${FOOT}</section>`;
+    case 't-kpi': return `<section class="slide cs">${chead(s)}
+      <div class="body"><div class="kpi">${s.stats.map(([v,u,l,n],k)=>`<div class="in" style="--d:${.4+k*.2}s"><div class="v"><span data-count="${v}" data-delay="${500+k*200}">0</span><small>${u}</small></div><div class="l">${l}</div><div class="no2">${n}</div></div>`).join('')}</div></div>${FOOT}</section>`;
+    case 't-bar': { const mx = Math.max(...s.bars.map(b=>b[1]));
+      return `<section class="slide cs">${chead(s)}
+      <div class="body"><div class="unit">단위: ${s.unit}</div><div class="bars2"><div class="grid"></div>${s.bars.map(([x,v],k)=>`<div class="bc ${v===mx?'hi':''}" style="--d:${.3+k*.2}s;--h:${(v/mx*88).toFixed(1)}%"><div class="bv">${v.toLocaleString()}</div><div class="bb"></div><div class="bx">${x}</div></div>`).join('')}</div></div>${FOOT}</section>`; }
+    case 't-line': { const P=s.points, mx=Math.max(...P)*1.15, w=1980, h=520;
+      const xy=P.map((v,k)=>[40+k*(w-80)/(P.length-1), h-(v/mx)*h]);
+      const d='M'+xy.map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' L');
+      const last=xy[xy.length-1];
+      return `<section class="slide cs">${chead(s)}
+      <div class="body"><div class="unit">단위: ${s.unit}</div><div class="linebox"><svg viewBox="0 0 ${w} ${h+60}">
+        <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D8BFF" stop-opacity=".35"/><stop offset="1" stop-color="#3D8BFF" stop-opacity="0"/></linearGradient></defs>
+        ${[0,.25,.5,.75,1].map(t=>`<line class="gl" x1="0" x2="${w}" y1="${h*t}" y2="${h*t}"/>`).join('')}
+        <path class="area" d="${d} L${last[0]},${h} L40,${h} Z" fill="url(#ag)"/>
+        <path class="path" d="${d}"/>
+        ${xy.map((q,k)=>`<circle class="dot" cx="${q[0]}" cy="${q[1]}" r="9" style="--d:${.5+k*.17}s"/><text x="${q[0]}" y="${h+50}" text-anchor="middle">${k+1}월</text>`).join('')}
+        <text class="call" x="${last[0]}" y="${last[1]-34}" text-anchor="end">${P[P.length-1]}${s.unit}</text>
+      </svg></div></div>${FOOT}</section>`; }
+    case 't-table': return `<section class="slide cs">${chead(s)}
+      <div class="body"><table class="tbl2 in" style="--d:.3s"><thead><tr>${s.head.map(x=>`<th>${x}</th>`).join('')}</tr></thead>
+      <tbody>${s.rows.map((r,k)=>`<tr style="--d:${.5+k*.15}s">${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${FOOT}</section>`;
+    case 't-compare': { const side=(c,[tag,h,li],d)=>`<div class="side glass ${c} in" style="--d:${d}s"><div class="tag">${tag}</div><h3>${h}</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+      return `<section class="slide cs">${chead(s)}
+      <div class="body"><div class="cmp">${side('',s.left,.4)}<div class="arr in" style="--d:.8s">→</div>${side('after',s.right,1)}</div></div>${FOOT}</section>`; }
+    case 't-image': return `<section class="slide cs">${chead(s)}
+      <div class="body"><div class="imgl"><div class="imgph in" style="--d:.4s"><div><b>IMAGE</b>이미지 자리<br>16 : 9 권장</div></div>
+      <div><div class="crumb in" style="--d:.6s">이미지 설명</div><h3 class="in" style="--d:.7s">${s.head2}</h3><p class="in" style="--d:.85s">${s.body}</p>
+      <ul>${s.items.map((x,k)=>`<li class="in" style="--d:${1+k*.12}s">${x}</li>`).join('')}</ul></div></div></div>${FOOT}</section>`;
+    case 't-timeline': return `<section class="slide cs">${chead(s)}
+      <div class="body"><div class="tl"><div class="rail"></div>${s.steps.map(([m,e],k)=>`<div class="st" style="left:${(6+k*88/(s.steps.length-1)).toFixed(1)}%;--d:${.5+k*.25}s"><i></i><div class="m in" style="--d:${.6+k*.25}s">${m}</div><div class="e in" style="--d:${.7+k*.25}s">${e}</div></div>`).join('')}</div></div>${FOOT}</section>`;
+    case 'cover': return `<section class="slide s-title">
+      ${TITLE_IMGS}
+      <p class="when in" style="--d:1.9s">2027. 01. 12. (TUE) &nbsp;|&nbsp; 13:30 – 16:30</p>
+      <p class="where in" style="--d:2.05s">섬유센터 3층 Tex+Fa Hall</p>
+      <div class="suitwrap"><img class="suit" src="assets/suit.webp" alt=""></div>
+    </section>`;
+    case 'title': return `<section class="slide s-title" style="padding-top:250px">
+      ${TITLE_IMGS}
+      <p class="lede in" style="--d:2s">${s.part2 ? '<b>2부</b>를 시작합니다' : s.lede}</p>
+    </section>`;
+    case 'lucky': return `<section class="slide s-lucky">
+      <h2 class="mich in" style="--d:.3s">LUCKY DRAW</h2>
+      <div class="line flare" style="--d:.8s"></div>
+      <p class="in" style="--d:1.2s">${s.label === '클로징' ? 'FINAL DRAW' : s.label === '2부 오프닝' ? 'PART 2' : 'PART 1'}</p>
+      <img class="logo-c in" style="--d:1.5s" src="assets/logo-white.png" alt="">
+    </section>`;
+    case 'sec': return `<section class="slide s-sec" style="--tone:${P.tone}">
+      <div class="txt">
+        <div class="kicker in" style="--d:.3s">PHASE ${P.n} &nbsp; ${s.part}부</div>
+        <div class="phase wipe" style="--d:.45s">${P.name}</div>
+        <h2 class="in" style="--d:.8s">${s.title}</h2>
+        <div class="who in" style="--d:1.05s">${s.who}</div>
+        <div class="time in" style="--d:1.2s">${s.time}</div>
+      </div>
+      <div class="hud in" style="--d:1.5s">
+        <div><em>TEMP</em>표면 온도<b data-k="0"></b><i data-k="0"></i></div>
+        <div><em>ATMO</em>대기 형성<b data-k="1"></b><i data-k="1"></i></div>
+        <div><em>OCEAN</em>해양 면적<b data-k="2"></b><i data-k="2"></i></div>
+        <div><em>LIFE</em>거주 가능성<b data-k="3"></b><i data-k="3"></i></div>
+      </div>
+    </section>`;
+    case 'grand': return `<section class="slide s-grand" style="--tone:${P.tone}">
+      <div class="kicker in" style="--d:.3s">PHASE ${P.n} &nbsp; NEW WORLD</div>
+      <div class="big wipe" style="--d:.6s">GRAND OPEN</div>
+      <h2 class="in" style="--d:1.2s">${s.title}</h2>
+      <div class="who in" style="--d:1.45s">${s.who}</div>
+      <div class="time in" style="--d:1.6s">${s.time}</div>
+    </section>`;
+    case 'award': return `<section class="slide s-award" style="--tier:${s.color};--glow:${s.color}33">
+      <div class="cap in" style="--d:.2s">2027 TOP 10 CAMPAIGN</div>
+      <div class="photo in" style="--d:.3s"><div><b>PHOTO</b>수상자 사진<br>540 × 720</div></div>
+      <div class="info">
+        ${s.rank === 1 ? '<div class="stars3 in" style="--d:.5s">★ ★ ★</div>' : ''}
+        <div class="tier in" style="--d:.55s">${s.tier}</div>
+        <div class="rank wipe" style="--d:.7s"><small>TOP</small>${s.rank}</div>
+        <div class="name in" style="--d:1.1s">수상자 이름<span>세무사</span></div>
+        <div class="org in" style="--d:1.25s">○사업단 ○지점</div>
+        <div class="mip in" style="--d:1.45s"><em>MIP</em>0,000,000원</div>
+      </div>
+    </section>`;
+    case 'appoint': return `<section class="slide s-award" style="--tier:#70E2FF;--glow:#70E2FF33">
+      <div class="cap in" style="--d:.2s">2027 APPOINTMENT</div>
+      <div class="photo in" style="--d:.3s"><div><b>PHOTO</b>임명자 사진<br>540 × 720</div></div>
+      <div class="info">
+        <div class="tier in" style="--d:.55s">APPOINTMENT</div>
+        <div class="name in" style="--d:.9s;margin-top:30px">임명자 이름<span>세무사</span></div>
+        <div class="org in" style="--d:1.1s;font-size:52px;color:var(--ink);font-weight:700;margin-top:30px">○○사업단 단장</div>
+        <div class="mip in" style="--d:1.35s"><em>2027</em>임명</div>
+      </div>
+    </section>`;
+    case 'campaign': return `<section class="slide s-group">
+      <div class="kicker in" style="--d:.2s;--tone:#9FD0FF;justify-content:center">2027 CAMPAIGN AWARD</div>
+      <h2 class="in" style="--d:.4s">캠페인 시상</h2>
+      <div class="row">${[1,2,3].map(n => `<div class="card in" style="--d:${.6 + n*.15}s">
+        <div class="ph">수상자 사진 ${n}</div><div class="nm">수상자 이름</div><div class="sb">○사업단 ○지점</div></div>`).join('')}</div>
+    </section>`;
+    case 'break': return `<section class="slide s-break">
+      <h2 class="mich in" style="--d:.3s">BREAK TIME</h2>
+      <div class="clock in" style="--d:.7s" id="clock">10:00</div>
+      <p class="in" style="--d:1s"><b>14:45</b> 2부가 시작됩니다</p>
+    </section>`;
+    case 'closing': return `<section class="slide s-title" style="padding-top:250px">
+      ${TITLE_IMGS}
+      <p class="lede in" style="--d:2s">함께해 주셔서 감사합니다</p>
+    </section>`;
+  }
+}
+document.getElementById('slides').innerHTML = SLIDES.map(html).join('');
+
+/* =====================================================================
+   행성 엔진 — 레퍼런스 홈페이지(richdivine-2027) 코드를 그대로 옮겨,
+   스크롤 대신 슬라이드 번호로 움직이게 바꿨습니다.
+   ===================================================================== */
+const W = 2400, H = 1080;  // 20:9
+const $ = s => document.querySelector(s);
+const smooth = n => { n = Math.min(1, Math.max(0, n)); return n*n*(3-2*n); };
+const clamp = x => Math.max(0, Math.min(1, x)), step = (a, b, t) => smooth((t-a)/(b-a)), lerp = (a, b, t) => a + (b-a)*t;
+const PI = Math.PI, TAU = 2*PI, {sin, cos, sqrt, abs, min, max} = Math;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const onCanvas = (w, h) => Object.assign(document.createElement('canvas'), {width:w, height:h});
+
+const surface = $('#planet'), stars = $('#stars').getContext('2d'), fx = $('#effects').getContext('2d');
+let seed = 661, random = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296);
+function spot(g, x, y, r, c){
+  if (r <= 0) return;
+  const l = g.createRadialGradient(x, y, 0, x, y, r);
+  l.addColorStop(0, c); l.addColorStop(1, 'transparent');
+  g.fillStyle = l; g.fillRect(x-r, y-r, r*2, r*2);
+}
+const starMap = onCanvas(Math.ceil(W*1.35), Math.ceil(H*1.25));
+{
+  const g = starMap.getContext('2d');
+  for (let i = 0; i < W*H/185; i++){
+    const x = random()*W*1.35, y = random()*H*1.25, s = random()**9, a = .16 + random()*.7;
+    g.globalAlpha = a; g.fillStyle = ['#fff','#d3eeff','#93c7ff','#fee0bb'][i%4];
+    g.beginPath(); g.arc(x, y, .24 + s*.8, 0, TAU); g.fill();
+    if (s > .88){ spot(g, x, y, 7, '#75baff88'); if (i%8 === 1){ spot(g, x, y, 20, '#499eff77'); g.fillStyle = '#ecffff'; g.fillRect(x-.33, y-4, .65, 8); g.fillRect(x-6, y-.35, 12, .7); } }
+  }
+}
+
+let paint = null;
+function gpu(maps){
+  const gl = surface.getContext('webgl2', {alpha:true, premultipliedAlpha:true, antialias:false, depth:false});
+  if (!gl) throw Error('No WebGL2');
+  const pg = gl.createProgram();
+  const attach = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh)); gl.attachShader(pg, sh); };
+  attach(gl.VERTEX_SHADER, `#version 300 es
+  void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`);
+  attach(gl.FRAGMENT_SHADER, $('#fragment').textContent.trim());
+  gl.linkProgram(pg); if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pg)); gl.useProgram(pg);
+  const u = {};
+  for (let i = 0; i < gl.getProgramParameter(pg, gl.ACTIVE_UNIFORMS); i++){ const {name} = gl.getActiveUniform(pg, i); u[name] = gl.getUniformLocation(pg, name); }
+  maps.forEach((im, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.uniform1i(i ? u.vapor : u.terrain, i);
+  });
+  return (v, scale) => {
+    const w = Math.round(W*scale), h = Math.round(H*scale);
+    if (surface.width != w || surface.height != h){ surface.width = w; surface.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform2f(u.size, w, h); gl.uniform2f(u.center, v.x*scale, v.y*scale); gl.uniform1f(u.radius, v.r*scale);
+    gl.uniformMatrix3fv(u.basis, false, v.basis);
+    for (const k of ['time','cool','scan','sweep','sea','green','lightAngle','network','distanceToEye']) gl.uniform1f(u[k], v[k]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+
+const stops = [0,.37,.84,1.22,1.55,1.88,2.2,2.65,3.02,3.3,3.67,3.93,4.24,4.65,5];
+function camera(p, time){
+  let i = 0; while (i < stops.length-2 && stops[i+1] < p) i++;
+  const h = stops[i+1]-stops[i], u = clamp((p-stops[i])/h);
+  const path = (...a) => {
+    const slope = k => (a[k+1]-a[k])/(stops[k+1]-stops[k]);
+    const velocity = k => { if (k === 0 || k === a.length-1) return 0; const m = slope(k-1), n = slope(k); return m*n > 0 ? 2*m*n/(m+n) : 0; };
+    return lerp(a[i], a[i+1], smooth(u)) + h*u*(1-u)*((1-u)*velocity(i) - u*velocity(i+1));
+  };
+  const angle = path(0,9,25,39,84,116,134,181,209,233,285,317,331,352,360)*PI/180;
+  const phi = angle - .37 + sin(time*.043)*.13 + time*SPIN;        // SPIN: 슬라이드 중에도 천천히 자전
+  const latitude = path(0,.1,.14,.17,.49,.41,.34,.21,-.12,-.22,-.28,-.1,.01,.13,.17);
+  const a = cos(phi), b = sin(phi), c = cos(latitude), d = sin(latitude);
+  const basis = [a,0,-b,-b*d,c,-a*d,b*c,d,a*c];
+  const distanceToEye = path(8,5,3.9,3.4,1.65,3.2,3,1.4,1.86,2.2,2.4,3.76,4,4.7,3);
+  const scan = step(1.46,1.93,p)*(1-step(2.26,2.67,p));
+  const sweep = .99 - 1.98*step(1.62,2.48,p) + .065*sin(time*.89);
+  const sea = step(2.37,3.24,p), green = step(2.88,3.72,p), network = step(3.18,3.92,p)*(1-step(4.28,4.9,p));
+  const lightAngle = path(.6,.7,.84,.99,1.54,2.21,2.29,2.15,1.96,1.67,1.41,.92,.79,1.2,-PI/2);
+  return {cool:step(1.46,1.93,p), angle, basis, scan, sweep, sea, green, network, lightAngle, distanceToEye, time};
+}
+const SPIN = .03;
+
+const debris = Array.from({length:158}, () => [random()*TAU, 1.12 + random()*.74, random()**5, random(), random()]);
+function overlay(v, p){
+  const {x, y, r, time:t, basis:B, scan, network, distanceToEye:D} = v, g = fx;
+  g.clearRect(0, 0, W, H);
+  const circle = (x, y, r, color, fill = false) => { g.beginPath(); g.arc(x, y, r, 0, TAU); if (fill){ g.fillStyle = color; g.fill(); } else { g.strokeStyle = color; g.stroke(); } };
+  const project = (lon, lat, h = 1) => {
+    const X = cos(lat)*sin(lon), Y = sin(lat), Z = cos(lat)*cos(lon);
+    const u = B[0]*X+B[1]*Y+B[2]*Z, b = B[3]*X+B[4]*Y+B[5]*Z, z = B[6]*X+B[7]*Y+B[8]*Z;
+    const f = r*h*sqrt(D*D-1)/(D-h*z);
+    return [x+u*f, y-b*f, z > 1/D || f*f*(u*u+b*b) > r*r];
+  };
+  if (p < 1.85){
+    g.save(); g.globalAlpha = step(.25,.72,p)*(1-step(1.14,1.85,p));
+    for (const [a, d, s, k, m] of debris){
+      const b = a + t*.022/d - v.angle;
+      const dx = r*d*cos(b), dy = r*(d*sin(b)*.32 - .33*d*cos(b) + .23*(k-.5));
+      if (sin(b) < 0 && dx*dx + dy*dy < r*r) continue;
+      const f = max(.58, (.003 + s*.027)*r*(1 + .6*sin(b)));
+      g.save(); g.translate(x+dx, y+dy); g.rotate(k*TAU + t*(m-.5)*.28);
+      g.beginPath(); g.moveTo(-f,0); g.lineTo(-f*.65,-f*.59); g.lineTo(.31*f,-f*.66); g.lineTo(f,f*.26); g.lineTo(0,f*.75); g.closePath();
+      const gr = g.createLinearGradient(-f,0,f,0); gr.addColorStop(0,'#090c12'); gr.addColorStop(.67,'#2a2324'); gr.addColorStop(1, k > .68 ? '#d9c8ad' : '#ae9183');
+      g.fillStyle = gr; g.fill(); g.restore();
+    }
+    g.restore();
+  }
+  if (scan > 0){
+    g.save(); g.translate(x, y); g.strokeStyle = '#68defe'; g.globalAlpha = scan*.76; g.lineWidth = 1.4;
+    for (let n = 0; n < 120; n++){
+      const a = n*TAU/120 + t*.016, u = cos(a), b = sin(a), l = n%5 === 0 ? 1.082 : 1.059;
+      g.beginPath(); g.moveTo(r*u*1.044, r*b*1.044); g.lineTo(r*u*l, r*b*l); g.stroke();
+    }
+    circle(0, 0, r*1.023, '#74e6ff77');
+    g.rotate(t*.22); g.setLineDash([r*.45, r*.12, r*.03, r*.095]); circle(0, 0, r*1.13, '#7edfff99'); g.rotate(-t*.6); circle(0, 0, r*1.16, '#7edfff66');
+    g.restore();
+    for (let i = 0; i < 3; i++){
+      const [X, Y, ok] = project([1.45,2.02,2.34][i] - t*SPIN, [.74,.18,.53][i]);
+      if (!ok) continue;
+      g.save(); g.globalAlpha = scan; circle(X, Y, 4, 'white', true); circle(X, Y, 11, '#7eeaff'); circle(X, Y, 15 + sin(t*2)*3, '#bcfaff80');
+      g.fillStyle = 'white'; g.font = '16px Michroma'; g.fillText('0' + (i+1), X+18, Y-16); g.restore();
+    }
+  }
+  if (network > 0){
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const hubs = [[-1.38,.23],[-.66,.6],[-1.25,-.53],[-.31,-.21],[-2.22,-.15],[-1.89,.65],[-.88,-.13],[-.04,.26],[-1.78,-.51]].map(([lo, la]) => [lo - t*SPIN, la]);
+    for (const [i, j] of [[0,1],[0,2],[0,4],[0,5],[0,6],[6,3],[2,3],[2,8],[6,1],[1,7],[1,5],[3,7],[4,8],[4,5]]){
+      const a = hubs[i], b = hubs[j]; let last = false;
+      g.globalAlpha = network*.8; g.strokeStyle = '#ffd489'; g.lineWidth = 1.3; g.beginPath();
+      for (let l = 0; l <= 54; l++){
+        const s = l/54, [X, Y, ok] = project(lerp(a[0],b[0],s), lerp(a[1],b[1],s), 1 + .135*sin(PI*s));
+        if (ok){ if (last) g.lineTo(X, Y); else g.moveTo(X, Y); if (l === Math.floor(((t*.28 + i*.72)%1)*54)) spot(g, X, Y, 7, '#ffd98a'); }
+        last = ok;
+      }
+      g.stroke();
+    }
+    for (const hb of hubs){ const [X, Y, ok] = project(...hb); if (!ok) continue; g.globalAlpha = network; circle(X, Y, 3, '#fff7cb', true); spot(g, X, Y, 20, '#ffac47ee'); circle(X, Y, 9, '#ffe09d8c'); }
+    g.restore();
+  }
+}
+
+/* ---------- 슬라이드 상태를 행성 목표값으로 ---------- */
+let cur = 0, clock = 0, last = performance.now(), scale = 1;
+const planetFor = i => { for (let k = i; k >= 0; k--) if (SLIDES[k].planet) return k === i ? {op:1, dim:0, ...SLIDES[k].planet} : {...SLIDES[k].planet, op:0, dim:.35}; return {p:0,x:1.5,y:.5,r:.3,op:0,dim:.35}; };
+const state = planetFor(0);
+const target = () => planetFor(cur);
+
+function hud(p, sea){
+  const vals = [Math.round(68 - 46*step(1.23,3.87,p)) + '°C', Math.round(100*step(2,3.74,p)) + '%', Math.round(71*sea) + '%', Math.round(100*step(2.67,3.95,p)) + '%'];
+  const fills = [step(1.23,3.87,p), step(2,3.74,p), sea, step(2.67,3.95,p)];
+  const s = document.querySelectorAll('.slide')[cur];
+  s.querySelectorAll('.hud b').forEach(e => e.textContent = vals[+e.dataset.k]);
+  s.querySelectorAll('.hud i').forEach(e => e.style.setProperty('--v', fills[+e.dataset.k].toFixed(3)));
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = min(100, now - last); last = now;
+  if (!reduce) clock += dt/1000;
+  const T = target();
+  const kPos = reduce ? 1 : 1 - Math.exp(-dt/1500);   // 위치·크기: 약 1.5초에 걸쳐 이동
+  const kP   = reduce ? 1 : 1 - Math.exp(-dt/2200);   // 행성 단계: 약 2.2초에 걸쳐 변신
+  for (const k of ['x','y','r','dim','op']) state[k] = lerp(state[k], T[k], kPos);
+  surface.style.opacity = fx.canvas.style.opacity = state.op.toFixed(3);
+  state.p = lerp(state.p, T.p, kP);
+
+  const p = state.p, v = camera(min(4.28, p), clock);
+  v.x = state.x*W; v.y = state.y*H; v.r = state.r*H;
+  $('#dim').style.opacity = state.dim.toFixed(3);
+
+  // 배경 별: 행성 회전에 맞춰 아주 천천히 흐름
+  stars.clearRect(0, 0, W, H);
+  stars.drawImage(starMap, (-.012 - v.angle*.027 - .15*step(0,.94,p) - clock*.0009 % .3)*W, (-.12 + sin(v.angle)*.07)*H, 1.35*W, 1.25*H);
+  $('#nebula').style.transform = 'translate(' + (-v.angle*.88 - step(.04,.88,p)*4.65) + '%,' + sin(v.angle)*4 + '%)';
+
+  if (paint){
+    if (dt > 40 && dt < 500) scale = max(.6, scale - .05); else if (dt < 20) scale = min(1, scale + .01);
+    surface.style.clipPath = 'circle(' + (v.r*1.115) + 'px at ' + v.x + 'px ' + v.y + 'px)';
+    paint(v, Math.round(scale*8)/8);
+    overlay(v, p);
+  }
+  if (SLIDES[cur].type === 'sec') hud(p, v.sea);
+}
+
+async function initPlanet(){
+  const maps = [TEX.map, TEX.vapor].map(src => Object.assign(new Image(), {src}));
+  await Promise.all(maps.map(m => m.decode()));
+  try { paint = gpu(maps); } catch (e) { console.warn('행성 렌더링 실패:', e.message); }
+}
+
+/* ---------- 슬라이드 넘기기 ---------- */
+const stage = $('#stage'), slides = [...document.querySelectorAll('.slide')];
+function fit(){ stage.style.transform = `scale(${min(innerWidth/W, innerHeight/H)})`; }
+addEventListener('resize', fit); fit();
+
+let breakTimer = null;
+function startBreak(){
+  clearInterval(breakTimer);
+  const el = $('#clock'), end = Date.now() + 10*60*1000;
+  const tick = () => { const s = max(0, Math.round((end - Date.now())/1000)); el.textContent = String(s/60|0).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+  tick(); breakTimer = setInterval(tick, 500);
+}
+
+function countUp(el){
+  const to = +el.dataset.count, dec = String(to).includes('.') ? 1 : 0, t0 = performance.now() + (+el.dataset.delay || 0), dur = 1600;
+  el.textContent = (0).toFixed(dec);
+  const step = now => { const k = min(1, max(0, (now - t0)/dur)), e = 1 - Math.pow(1 - k, 4); el.textContent = (to*e).toFixed(dec); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function show(i){
+  i = max(0, min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  const s = slides[i];
+  s.querySelectorAll('.in,.wipe,.flare').forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; });
+  s.querySelectorAll('[data-count]').forEach(el => countUp(el));
+  cur = i;
+  $('#scrim').style.opacity = SLIDES[i].type === 'sec' ? 1 : 0;
+  $('.logo').style.opacity = ['cover','title','closing','lucky','tcover'].includes(SLIDES[i].type) ? 0 : .92;
+  $('#pager').textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
+  $('#track').style.width = ((i+1)/slides.length*100) + '%';
+  if (SLIDES[i].type === 'break') startBreak(); else clearInterval(breakTimer);
+  if (i > 0) $('#hint').style.opacity = 0;
+  history.replaceState(null, '', '#' + (i+1));
+}
+
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){ e.preventDefault(); show(cur + 1); }
+  else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){ e.preventDefault(); show(cur - 1); }
+  else if (k === 'Home') show(0);
+  else if (k === 'End') show(slides.length - 1);
+  else if (k === 'b' || k === 'B' || k === '.') $('#black').classList.toggle('on');
+  else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+addEventListener('click', e => show(cur + (e.clientX > innerWidth/4 ? 1 : -1)));
+let idle; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2000); });
+
+const start = parseInt(location.hash.slice(1), 10);
+show(Number.isFinite(start) ? start - 1 : 0);
+Object.assign(state, planetFor(cur));
+initPlanet().then(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>
