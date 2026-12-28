@@ -327,17 +327,23 @@ body.idle .navbtns{opacity:0}
 </div>
 <div class="navbtns" id="navbtns"><button id="prev" aria-label="이전">←</button><span id="navno"></span><button id="next" aria-label="다음">→</button></div>
 
-<script id="giftfrag" type="x-shader/x-fragment">precision highp float;
-uniform vec2 R; uniform float T;
+<script id="giftfrag" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2 R; uniform float T, cool, sea, green, network;
+uniform sampler2D terrain, vapor;
+out vec4 pixel;
+const float PI=3.14159265;
+float sat(float x){return clamp(x,0.,1.);}
+vec2 globe(vec3 v){return vec2(atan(v.x,v.z)*(.5/PI),.5-asin(clamp(v.y,-1.,1.))/PI);}
 float sdBox(vec3 p, vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
 float sdRBox(vec3 p, vec3 b, float r){return sdBox(p,b-r)-r;}
 float sdTorus(vec3 p, vec2 t){vec2 q=vec2(length(p.xz)-t.x,p.y);return length(q)-t.y;}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float spinA(){return T*.16;}
 vec3 objP(vec3 p){
   p.y += sin(T*.9)*.035;
   p.yz = rot(.10*sin(T*.5))*p.yz;
-  p.xz = rot(T*.32)*p.xz;
+  p.xz = rot(spinA())*p.xz;
   return p;
 }
 float loopD(vec3 q){
@@ -349,16 +355,14 @@ float loopD(vec3 q){
   return sdTorus(q.xzy, vec2(.14,.042))*.8;
 }
 vec2 map(vec3 p){
-  float body = sdRBox(p-vec3(0,-.10,0), vec3(.50,.42,.50), .03);
-  float lid  = sdRBox(p-vec3(0,.385,0), vec3(.535,.10,.535), .025);
+  float body = sdRBox(p-vec3(0,-.10,0), vec3(.50,.42,.50), .05);
+  float lid  = sdRBox(p-vec3(0,.385,0), vec3(.535,.10,.535), .035);
   float wrap = min(body, lid);
-  float b1 = sdBox(p, vec3(.075,.60,.62));
-  float b2 = sdBox(p, vec3(.62,.60,.075));
-  float band = max(min(b1,b2), wrap-.014);
-  vec3 k = p-vec3(0,.53,0);
-  float knot = sdRBox(k, vec3(.075,.06,.085), .045);
+  float b1 = sdBox(p, vec3(.07,.60,.62));
+  float b2 = sdBox(p, vec3(.62,.60,.07));
+  float band = max(min(b1,b2), wrap-.012);
+  float knot = sdRBox(p-vec3(0,.53,0), vec3(.075,.06,.085), .045);
   float bow = min(loopD(p-vec3(0,.50,0)), knot);
-  // tails
   vec3 t = p-vec3(0,.50,0); t.x=abs(t.x); t -= vec3(.09,-.02,.09); t.xz = rot(.8)*t.xz; t.xy = rot(-.9)*t.xy;
   float tail = sdRBox(t-vec3(.12,0,0), vec3(.13,.012,.05), .008);
   float rib = min(band, min(bow, tail));
@@ -366,54 +370,88 @@ vec2 map(vec3 p){
 }
 vec3 nrm(vec3 p){vec2 e=vec2(.0015,0);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
 float ao(vec3 p, vec3 n){float o=0.,s=1.;for(int i=1;i<5;i++){float h=.03*float(i);o+=(h-map(p+n*h).x)*s;s*=.6;}return clamp(1.-3.*o,0.,1.);}
+
+// 행성 표면 (메인 행성 셰이더의 색 계산을 상자 표면에 그대로 적용)
+vec3 planetSurface(vec3 p, vec3 nw, vec3 rd, vec3 sun){
+  vec3 dir = normalize(p*vec3(1.,1.15,1.));
+  vec2 uv = globe(dir);
+  vec2 gx=fract(dFdx(uv)+.5)-.5, gy=fract(dFdy(uv)+.5)-.5;
+  vec3 m = textureGrad(terrain,uv,gx,gy).rgb;
+  float height=m.r, vein=m.g*m.g, rock=m.b;
+  float wet=smoothstep(.12,.89,sea), coast=mix(.04,.522,wet);
+  float channel=smoothstep(.18,.6,sea)*smoothstep(.14,.48,vein);
+  float water=max(channel,1.-smoothstep(coast-.004,coast+.006,height));
+  float shade=dot(nw,sun), daylight=smoothstep(-.24,.32,shade), direct=max(0.,shade);
+  float diffuse=(.07+.25*daylight+.88*direct*daylight);
+  float grit=textureGrad(terrain,uv*5.,gx*5.,gy*5.).b-.5;
+  float rough=.47+rock*.95+grit*.27;
+  vec3 basalt=mix(vec3(.055,.052,.063),vec3(.56,.52,.49),sat(height*.73+rock*.4));
+  vec3 col=basalt*diffuse*rough*vec3(1.08,.96,.93);
+  float pulse=.94+.10*sin(T*2.+height*31.+rock*6.);
+  float fire=vein*pulse*(1.-.86*cool)*(1.-smoothstep(.01,.55,sea+height*.13));
+  col+=vec3(1.75,.25,.029)*pow(fire,.79)+vec3(1.3,.88,.22)*smoothstep(.36,.85,fire);
+  if(sea>0.){
+    float plants=smoothstep(.04,.63,green*1.28+rock*.27-(height-.43)*1.73);
+    vec3 soil=mix(vec3(.63,.49,.32),mix(vec3(.038,.28,.135),vec3(.48,.73,.195),rock),plants);
+    soil=mix(soil,vec3(.91,.92,.90),smoothstep(.71,.85,height+rock*.065)*green);
+    vec3 ocean=mix(vec3(.005,.055,.16),vec3(.024,.28,.48),smoothstep(.18,.55,height));
+    ocean+=vec3(.04,.46,.39)*exp(-abs(coast-height)*68.)+vec3(0,.19,.22)*channel;
+    float shine=pow(sat(dot(nw,normalize(sun-rd))),65.);
+    ocean+=vec3(1.,.87,.59)*shine*(.59+rock*.22);
+    vec3 earth=mix(soil*rough*diffuse,ocean*(.085+daylight*.32+direct*.95),water);
+    float city=smoothstep(.54,.86,rock+grit*.69)*exp(-abs(height-.56)*21.)*(1.-water);
+    earth+=vec3(1.,.61,.22)*city*(1.-daylight*.6)*2.1*network;
+    col=mix(col,earth,smoothstep(.0,.58,sea));
+  }
+  vec2 cUV = globe(normalize(dir+vec3(0,0,0)))+vec2(T*.004,0);
+  vec2 cx=fract(dFdx(cUV)+.5)-.5, cy=fract(dFdy(cUV)+.5)-.5;
+  float clouds=textureGrad(vapor,cUV,cx,cy).r;
+  float cloudPower=.10+.84*green;
+  col=mix(col,vec3(.98,.99,1.)*(.06+daylight*.35+direct*.8),sat(clouds)*cloudPower*.85);
+  return col;
+}
+
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
   vec3 ro=vec3(0,.70,3.15), ta=vec3(0,.10,0);
   vec3 f=normalize(ta-ro), r=normalize(cross(vec3(0,1,0),f)), u=cross(f,r);
   vec3 rd=normalize(uv.x*r+uv.y*u+1.55*f);
+  vec3 tint=mix(vec3(1.,.295,.065),vec3(.08,.58,1.),cool);
   float t=0., glow=0., id=0.; bool hit=false;
   for(int i=0;i<110;i++){
     vec3 p=objP(ro+rd*t); vec2 h=map(p);
-    glow += exp(-h.x*9.)*.012;
+    glow += exp(-h.x*10.)*.011;
     if(h.x<.0008){hit=true;id=h.y;break;}
     t+=h.x; if(t>6.) break;
   }
   vec3 col=vec3(0.); float a=0.;
+  vec3 sun=normalize(vec3(-.6,.75,.75));
   if(hit){
-    vec3 pw=ro+rd*t, p=objP(pw), n=nrm(p);
-    // normal back to world space
-    vec3 nw=n; nw.xz=rot(-T*.32)*nw.xz; nw.yz=rot(-.10*sin(T*.5))*nw.yz;
-    vec3 L=normalize(vec3(-.55,.85,.65)), L2=normalize(vec3(.8,.15,-.4));
-    float dif=max(dot(nw,L),0.), dif2=max(dot(nw,L2),0.);
-    float fre=pow(1.-max(dot(nw,-rd),0.),3.);
-    vec3 refl=reflect(rd,nw);
+    vec3 p=objP(ro+rd*t), n=nrm(p);
+    vec3 nw=n; nw.xz=rot(-spinA())*nw.xz; nw.yz=rot(-.10*sin(T*.5))*nw.yz;
+    float fre=pow(1.-max(dot(nw,-rd),0.),2.5);
     float occ=ao(p,n);
+    float daylight=smoothstep(-.24,.32,dot(nw,sun));
     if(id<1.5){
-      // 포장지: 깊은 블루 + 은은한 사선 패턴 + 반짝이
-      float pat = .5+.5*sin((p.x+p.y+p.z)*46.)*sin((p.x-p.y+p.z*.5)*46.);
-      vec3 base = mix(vec3(.05,.15,.46), vec3(.10,.27,.78), .35+.25*pat);
-      float g = step(.9965, hash(floor(p*110.)));
-      float tw = .5+.5*sin(T*3.+hash(floor(p*140.)+1.)*40.);
-      float spec = pow(max(dot(reflect(-L,nw),-rd),0.),60.);
-      col = base*(.18+.9*dif) + base*vec3(.4,.6,1.)*dif2*.35;
-      col += vec3(.75,.85,1.)*spec*.55 + vec3(.25,.5,1.)*fre*.55;
-      col += vec3(1.,.95,.85)*g*tw*(.3+dif)*.9;
+      col = planetSurface(p, nw, rd, sun);
+      col += tint*fre*(.35+1.2*daylight)*mix(.5,1.,cool);          // 대기 테두리 빛
     } else {
-      // 리본: 금속 골드
-      vec3 base=vec3(1.,.74,.32);
-      vec3 env = mix(vec3(.55,.36,.14), vec3(1.15,1.,.82), smoothstep(-.4,.8,refl.y));
-      env += vec3(1.,.9,.7)*smoothstep(.97,1.,dot(refl,L))*2.;
-      float spec = pow(max(dot(reflect(-L,nw),-rd),0.),90.);
-      col = base*env*(.55+.6*dif) + vec3(1.,.95,.8)*spec*1.6 + vec3(1.,.8,.4)*fre*.35;
+      // 리본: 빛나는 에너지 띠 (금빛) + 흐르는 빛
+      vec3 refl=reflect(rd,nw);
+      float dif=max(dot(nw,sun),0.);
+      vec3 base=vec3(1.,.76,.36);
+      vec3 env=mix(vec3(.5,.33,.13),vec3(1.15,1.,.82),smoothstep(-.4,.8,refl.y));
+      float spec=pow(max(dot(reflect(-sun,nw),-rd),0.),90.);
+      float flow=pow(.5+.5*sin((p.x+p.y+p.z)*14.-T*2.6),12.);
+      col = base*env*(.5+.6*dif) + vec3(1.,.95,.8)*spec*1.5 + vec3(1.,.85,.5)*flow*.9 + vec3(1.,.7,.3)*fre*.4;
     }
-    col *= .55+.45*occ;
-    col = col/(1.+col*.35);
-    col = pow(col, vec3(.88));
+    col *= .6+.4*occ;
+    col = col/(1.+col*.3);
     a=1.;
   }
-  vec3 gc = vec3(.25,.55,1.)*min(glow,1.)*.55;
-  float ga = min(glow,1.)*.45;
-  gl_FragColor = vec4(col*a + gc*(1.-a), a + ga*(1.-a));
+  vec3 gc = mix(tint, vec3(1.,.8,.45), .25*network)*min(glow,1.)*.6;
+  float ga = min(glow,1.)*.5;
+  pixel = vec4(col*a + gc*(1.-a), a + ga*(1.-a));
 }
 </script>
 <script id="fragment" type="x-shader/x-fragment">#version 300 es
@@ -531,7 +569,7 @@ const AWARD = (rank, tier, color) => ({type:'award', rank, tier, color, planet:{
 
 const SLIDES = [
   {type:'cover',  planet:{p:0,   x:1.48, y:.59, r:.33}},
-  {type:'lucky',  label:'1부 오프닝'},
+  {type:'lucky',  label:'1부 오프닝', gift:1.0},
 
   SECTION('CEO 전략발표', '여종주 대표', '13:35 – 13:50', 1.0, 1),
   CONTENT('CEO 전략발표', '여종주 대표'),
@@ -544,7 +582,7 @@ const SLIDES = [
   {type:'appoint', planet:{p:2.15, x:.5, y:1.88, r:1.05, dim:.15}},
 
   {type:'break', planet:{p:2.3, x:.5, y:.5, r:.32, dim:.55}},
-  {type:'lucky', label:'2부 오프닝'},
+  {type:'lucky', label:'2부 오프닝', gift:3.1},
 
   SECTION('TOP 10<br>캠페인 시상', '여종주 대표 &nbsp;·&nbsp; 단장', '14:50 – 15:00', 2.85, 2),
   AWARD(10,'BRONZE','#E3A877'), AWARD(9,'BRONZE','#E3A877'), AWARD(8,'BRONZE','#E3A877'),
@@ -565,7 +603,7 @@ const SLIDES = [
   CONTENT('2027 전문직 특화 패밀리오피스 그랜드 오픈', '김태우 수석'),
   SECTION('마무리', '여종주 대표', '16:25 – 16:30', 4.15, 2),
   CONTENT('마무리', '여종주 대표'),
-  {type:'lucky', label:'클로징'},
+  {type:'lucky', label:'클로징', gift:4.15},
   {type:'closing', planet:{p:4.2, x:.5, y:1.78, r:1.0}},
 
   /* ===== 템플릿 모음: 아래 장표를 복사해 각 세션의 CONTENT 자리에 넣어 쓰세요 ===== */
@@ -896,7 +934,8 @@ function frame(now){
   }
   surface.style.filter = fx.canvas.style.filter = blurPx > .05 || bright < .99 ? `blur(${blurPx.toFixed(2)}px) brightness(${bright.toFixed(3)})` : '';
   surface.style.opacity = fx.canvas.style.opacity = state.op.toFixed(3);
-  if (giftDraw && SLIDES[cur].type === 'lucky') giftDraw(clock);
+  if (SLIDES[cur].type === 'sec') moveOrbit(clock);
+  if (giftDraw && SLIDES[cur].type === 'lucky') giftDraw(clock, SLIDES[cur].gift);
 
   const p = state.p, v = camera(min(4.28, p), clock);
   v.x = state.x*W; v.y = state.y*H; v.r = state.r*H;
@@ -919,6 +958,7 @@ async function initPlanet(){
   const maps = [TEX.map, TEX.vapor].map(src => Object.assign(new Image(), {src}));
   await Promise.all(maps.map(m => m.decode()));
   try { paint = gpu(maps); } catch (e) { console.warn('행성 렌더링 실패:', e.message); }
+  try { initGift(maps); } catch (e) { console.warn('선물 상자 렌더링 실패:', e.message); }
 }
 
 /* ---------- 슬라이드 넘기기 ---------- */
@@ -930,29 +970,55 @@ addEventListener('resize', fit); fit();
 
 /* ---------- LUCKY DRAW 선물 상자 (WebGL, 행성과 같은 방식으로 코드로 그림) ---------- */
 const giftCanvas = Object.assign(document.createElement('canvas'), {id:'giftgl', width:920, height:920});
-const giftDraw = (() => {
-  const g = giftCanvas.getContext('webgl', {premultipliedAlpha:true, alpha:true, antialias:true});
-  if (!g) return null;
+let giftDraw = null;
+function initGift(maps){
+  const g = giftCanvas.getContext('webgl2', {premultipliedAlpha:true, alpha:true, antialias:true});
+  if (!g) return;
   const sh = (type, src) => { const o = g.createShader(type); g.shaderSource(o, src); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(o)); return o; };
   const pg = g.createProgram();
-  g.attachShader(pg, sh(g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
-  g.attachShader(pg, sh(g.FRAGMENT_SHADER, document.getElementById('giftfrag').textContent));
-  g.linkProgram(pg); g.useProgram(pg);
+  g.attachShader(pg, sh(g.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
+  g.attachShader(pg, sh(g.FRAGMENT_SHADER, document.getElementById('giftfrag').textContent.trim()));
+  g.linkProgram(pg); if (!g.getProgramParameter(pg, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(pg)); g.useProgram(pg);
   g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), g.STATIC_DRAW);
   const loc = g.getAttribLocation(pg, 'a'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
-  const uR = g.getUniformLocation(pg, 'R'), uT = g.getUniformLocation(pg, 'T');
-  return t => { g.viewport(0, 0, giftCanvas.width, giftCanvas.height); g.uniform2f(uR, giftCanvas.width, giftCanvas.height); g.uniform1f(uT, t); g.drawArrays(g.TRIANGLES, 0, 3); };
-})();
+  const U = n => g.getUniformLocation(pg, n);
+  maps.forEach((im, i) => {
+    g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); g.generateMipmap(g.TEXTURE_2D);
+    g.uniform1i(U(i ? 'vapor' : 'terrain'), i);
+  });
+  giftDraw = (t, p) => {
+    const c = camera(p, t);
+    g.viewport(0, 0, giftCanvas.width, giftCanvas.height);
+    g.uniform2f(U('R'), giftCanvas.width, giftCanvas.height); g.uniform1f(U('T'), t);
+    g.uniform1f(U('cool'), c.cool); g.uniform1f(U('sea'), c.sea); g.uniform1f(U('green'), c.green); g.uniform1f(U('network'), c.network);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+  };
+}
 
 /* ---------- 간지 행성 4개: 뒤에 흐리게 놓였다가, 해당 단계 행성이 앞으로 다가옴 ---------- */
-const ORBIT_SLOTS = [   // 단계별 자리 (화면 px, 지름)
-  {x:1330, y:250, d:120, img:'crisis'},
-  {x:1990, y:185, d:140, img:'scan'},
-  {x:2215, y:560, d:110, img:'terraform'},
-  {x:1990, y:905, d:150, img:'newworld'},
+const ORBIT_SLOTS = [   // 단계별 행성: 앞 행성 주위를 각자 다른 속도로 천천히 공전 (화면 px)
+  {a:2.55, rx:430, ry:300, w:.050, d:118, img:'crisis'},
+  {a:4.35, rx:360, ry:330, w:.038, d:132, img:'scan'},
+  {a:0.35, rx:400, ry:250, w:.044, d:108, img:'terraform'},
+  {a:1.45, rx:470, ry:320, w:.032, d:142, img:'newworld'},
 ];
+const ORBIT_C = {x:RIGHT.x*W, y:RIGHT.y*H};
+function slotPos(k, t){
+  const o = ORBIT_SLOTS[k], ang = o.a + t*o.w;
+  const depth = .5 + .5*Math.sin(ang);                       // 아래쪽(가까움)일수록 조금 크게
+  return {x: ORBIT_C.x + o.rx*Math.cos(ang) + 14*Math.sin(t*.37 + k*1.7),
+          y: ORBIT_C.y + o.ry*Math.sin(ang)*.82 + 18*Math.sin(t*.29 + k*2.3),
+          d: o.d*(.86 + .26*depth)};
+}
 const orbit = $('#orbit'); let travel = null;
-orbit.innerHTML = ORBIT_SLOTS.map((o, k) => `<div class="slot" style="left:${o.x}px;top:${o.y}px;width:${o.d}px;height:${o.d}px"></div><img data-k="${k}" src="assets/planet-${o.img}.png" alt="" style="--x:${o.x}px;--y:${o.y}px;--w:${o.d/.8}px">`).join('');
+orbit.innerHTML = ORBIT_SLOTS.map((o, k) => `<img data-k="${k}" src="assets/planet-${o.img}.png" alt="">`).join('');
+const orbitImgs = [...orbit.querySelectorAll('img')];
+function moveOrbit(t){
+  orbitImgs.forEach((im, k) => { const q = slotPos(k, t); im.style.setProperty('--x', q.x.toFixed(1) + 'px'); im.style.setProperty('--y', q.y.toFixed(1) + 'px'); im.style.setProperty('--w', (q.d/.8).toFixed(1) + 'px'); });
+}
 const phaseIndex = p => p < 1.6 ? 0 : p < 2.5 ? 1 : p < 3.5 ? 2 : 3;
 function showOrbit(i){
   const sl = SLIDES[i], on = sl.type === 'sec';
@@ -962,7 +1028,7 @@ function showOrbit(i){
   if (!on) return;
   const k = phaseIndex(sl.planet.p), im = orbit.querySelector(`img[data-k="${k}"]`);
   im.style.visibility = 'hidden';   // 이 자리의 행성은 실제 행성(WebGL)이 대신 앞으로 날아옴
-  travel = {x:ORBIT_SLOTS[k].x/W, y:ORBIT_SLOTS[k].y/H, r:ORBIT_SLOTS[k].d/2/H};
+  const q = slotPos(k, clock); travel = {x:q.x/W, y:q.y/H, r:q.d/2/H};
 }
 const CONTENT_TYPES = ['blank','tcover','t-bullets','t-kpi','t-bar','t-line','t-table','t-compare','t-image','t-timeline'];
 
