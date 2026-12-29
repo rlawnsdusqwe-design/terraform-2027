@@ -21,11 +21,13 @@ html,body{height:100%;background:#000;overflow:hidden}
 body{font-family:"Pretendard",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
 body.idle{cursor:none}
 .viewport{position:fixed;inset:0;display:grid;place-items:center}
-.stage{position:relative;width:2400px;height:1080px;transform-origin:center;overflow:hidden;background:var(--bg)}
+.stage{position:absolute;left:50%;top:50%;width:2400px;height:1080px;transform-origin:center;overflow:hidden;background:var(--bg)}
 
 /* ---------- 우주 배경 (홈페이지와 동일한 레이어) ---------- */
 #space,#space canvas,#nebula{position:absolute;pointer-events:none}
 #space{inset:0;isolation:isolate}
+#rd{position:absolute;inset:0;width:2400px;height:1080px;border:0;pointer-events:none;z-index:2;visibility:hidden;background:#010614}
+#rd.on{visibility:visible}
 #nebula{inset:-15%;width:130%;height:130%;background:#010410 url(assets/space.jpg) left center/cover;opacity:.55;animation:cloudDrift 46s ease-in-out infinite alternate}
 @keyframes cloudDrift{to{background-position:30% center}}
 #stars,#planet,#effects,#links{inset:0;width:2400px;height:1080px}
@@ -180,6 +182,9 @@ body.idle{cursor:none}
   padding:8px;border-radius:999px;background:#0b1220cc;border:1px solid #ffffff1f;backdrop-filter:blur(10px);transition:opacity .3s}
 .navbtns button{appearance:none;border:0;cursor:pointer;width:46px;height:46px;border-radius:50%;background:#ffffff12;color:#F2F6FC;font-size:20px;line-height:1}
 .navbtns button:hover{background:#ffffff26}
+.navbtns button[hidden]{display:none}
+@media (hover:none){body.idle .navbtns{opacity:1}}
+@media (max-height:560px){.navbtns{bottom:6px;padding:4px;gap:4px}.navbtns button{width:32px;height:32px;font-size:15px}.navbtns span{min-width:60px;font-size:10px}}
 .navbtns span{min-width:84px;text-align:center;font:13px Michroma;letter-spacing:.12em;color:#A9B6CA}
 body.idle .navbtns{opacity:0}
 
@@ -313,6 +318,7 @@ body.idle .navbtns{opacity:0}
     <canvas id="planet" width="2400" height="1080"></canvas>
     <canvas id="effects" width="2400" height="1080"></canvas>
   </div>
+  <iframe id="rd" src="rd-scenes/index.html#chapter-1" title="간지·럭키드로우 장면" tabindex="-1" allowfullscreen></iframe>
   <div id="scrim"></div>
   <div id="dim"></div>
 
@@ -326,7 +332,7 @@ body.idle .navbtns{opacity:0}
   <div id="black"></div>
 </div>
 </div>
-<div class="navbtns" id="navbtns"><button id="prev" aria-label="이전">←</button><span id="navno"></span><button id="next" aria-label="다음">→</button></div>
+<div class="navbtns" id="navbtns"><button id="prev" aria-label="이전">←</button><span id="navno"></span><button id="next" aria-label="다음">→</button><button id="fs" aria-label="전체 화면">⛶</button></div>
 
 <script id="giftfrag" type="x-shader/x-fragment">#version 300 es
 precision highp float;
@@ -714,20 +720,8 @@ function html(s, i){
       ${TITLE_IMGS}
       ${s.lede ? `<p class="lede in" style="--d:2s">${s.lede}</p>` : ''}
     </section>`;
-    case 'lucky': return `<section class="slide s-lucky">
-      <div class="gift in" style="--d:.1s"><div class="halo"></div><div class="giftslot"></div>
-        ${[[10,90,0],[420,60,.8],[-20,330,1.5],[450,330,.4],[200,-10,1.1],[90,430,1.9],[330,440,.6]].map(([x,y,d])=>`<i class="spark" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`).join('')}
-      </div>
-      <h2 class="mich in" style="--d:.3s">LUCKY DRAW</h2>
-      <div class="line flare" style="--d:.8s"></div>
-      <img class="logo-c in" style="--d:1.5s" src="assets/logo-white.png" alt="">
-    </section>`;
-    case 'sec': return `<section class="slide s-sec" style="--tone:${P.tone}">
-      <div class="txt">
-        <h2 class="in" style="--d:.4s;margin-top:0">${s.title}</h2>
-        <div class="who in" style="--d:.8s">${s.who}</div>
-      </div>
-    </section>`;
+    case 'lucky': return `<section class="slide s-lucky" aria-label="LUCKY DRAW"></section>`;   // 외부 패키지(rd-scenes)가 그림
+    case 'sec': return `<section class="slide s-sec" aria-label="${s.title.replace(/<br>/g,' ')}"></section>`;   // 외부 패키지(rd-scenes)가 그림
     case 'grand': return `<section class="slide s-grand" style="--tone:${P.tone}">
       <div class="big wipe" style="--d:.4s;margin-top:0">GRAND OPEN</div>
       <h2 class="in" style="--d:1.2s">${s.title}</h2>
@@ -942,9 +936,10 @@ function frame(now){
     blurPx = (1 - smooth(k))*3.2; bright = .45 + .55*smooth(k);
   }
   surface.style.filter = fx.canvas.style.filter = blurPx > .05 || bright < .99 ? `blur(${blurPx.toFixed(2)}px) brightness(${bright.toFixed(3)})` : '';
+  if (SCENE_TYPES.includes(SLIDES[cur].type)) state.op = 0;
   surface.style.opacity = fx.canvas.style.opacity = state.op.toFixed(3);
-  if (SLIDES[cur].type === 'sec'){ moveOrbit(clock); drawLinks(now); } else if (linksOn){ links.clearRect(0, 0, W, H); linksOn = false; }
-  if (giftDraw && SLIDES[cur].type === 'lucky') giftDraw(clock, SLIDES[cur].gift);
+  if (linksOn){ links.clearRect(0, 0, W, H); linksOn = false; }
+
 
   const p = state.p, v = camera(min(4.28, p), clock);
   v.x = state.x*W; v.y = state.y*H; v.r = state.r*H;
@@ -955,7 +950,7 @@ function frame(now){
   stars.drawImage(starMap, (-.012 - v.angle*.027 - .15*step(0,.94,p) - clock*.0009 % .3)*W, (-.12 + sin(v.angle)*.07)*H, 1.35*W, 1.25*H);
   $('#nebula').style.transform = 'translate(' + (-v.angle*.88 - step(.04,.88,p)*4.65) + '%,' + sin(v.angle)*4 + '%)';
 
-  if (paint){
+  if (paint && state.op > 0){
     if (dt > 40 && dt < 500) scale = max(.6, scale - .05); else if (dt < 20) scale = min(1, scale + .01);
     surface.style.clipPath = 'circle(' + (v.r*1.115) + 'px at ' + v.x + 'px ' + v.y + 'px)';
     paint(v, Math.round(scale*8)/8);
@@ -967,12 +962,11 @@ async function initPlanet(){
   const maps = [TEX.map, TEX.vapor].map(src => Object.assign(new Image(), {src}));
   await Promise.all(maps.map(m => m.decode()));
   try { paint = gpu(maps); } catch (e) { console.warn('행성 렌더링 실패:', e.message); }
-  try { initGift(maps); } catch (e) { console.warn('선물 상자 렌더링 실패:', e.message); }
 }
 
 /* ---------- 슬라이드 넘기기 ---------- */
 const stage = $('#stage'), slides = [...document.querySelectorAll('.slide')];
-function fit(){ stage.style.transform = `scale(${min(innerWidth/W, innerHeight/H)})`; }
+function fit(){ stage.style.transform = `translate(-50%,-50%) scale(${min(innerWidth/W, innerHeight/H)})`; }   // 화면이 무대보다 작아도 가운데 정렬
 addEventListener('resize', fit); fit();
 
 
@@ -1030,7 +1024,7 @@ function moveOrbit(t){
 }
 const phaseIndex = p => p < 1.6 ? 0 : p < 2.5 ? 1 : p < 3.5 ? 2 : 3;
 function showOrbit(i){
-  const sl = SLIDES[i], on = sl.type === 'sec';
+  const sl = SLIDES[i], on = false;   // 간지는 rd-scenes가 담당
   orbit.classList.toggle('show', on);
   orbit.querySelectorAll('img').forEach(im => { im.style.visibility = ''; });
   travel = null;
@@ -1073,6 +1067,24 @@ function drawLinks(now){
   links.restore();
 }
 
+
+/* ---------- 간지·럭키드로우: 외부 패키지(rd-scenes) 장면을 iframe 하나로 유지하며 전환 ---------- */
+const rd = $('#rd'); let rdReady = false, rdWant = null;
+const SCENE_TYPES = ['sec','lucky'];
+function sceneFor(i){
+  const sl = SLIDES[i];
+  if (sl.type === 'lucky') return {scene:4};
+  if (sl.type === 'sec') return {scene:phaseIndex(sl.planet.p), title:sl.title, sub:sl.who.replace(/&nbsp;/g,' ')};
+  return null;
+}
+function syncScene(i){
+  const sc = sceneFor(i);
+  rd.classList.toggle('on', !!sc);
+  if (sc){ rdWant = sc; if (rdReady) rd.contentWindow.postMessage(sc, '*'); }
+}
+rd.addEventListener('load', () => { rdReady = true; if (rdWant) rd.contentWindow.postMessage(rdWant, '*'); });
+addEventListener('message', e => { if (e.source === rd.contentWindow && e.data && e.data.key) dispatchEvent(new KeyboardEvent('keydown', {key:e.data.key})); });
+
 const CONTENT_TYPES = ['blank','tcover','t-bullets','t-kpi','t-bar','t-line','t-table','t-compare','t-image','t-timeline'];
 
 function countUp(el){
@@ -1089,11 +1101,12 @@ function show(i){
   s.querySelectorAll('[data-count]').forEach(el => countUp(el));
   cur = i; enteredAt = performance.now();
   showOrbit(i);
+  syncScene(i);
   const gs = s.querySelector('.giftslot'); if (gs) gs.appendChild(giftCanvas);
   $('#space').style.visibility = CONTENT_TYPES.includes(SLIDES[i].type) ? 'hidden' : 'visible';   // 내용 장표는 완전한 검정
   $('#navno').textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
   $('#scrim').style.opacity = SLIDES[i].type === 'sec' ? 1 : 0;
-  $('.logo').style.opacity = ['cover','title','closing','lucky','tcover'].includes(SLIDES[i].type) ? 0 : .92;
+  $('.logo').style.opacity = ['cover','title','closing','lucky','sec','tcover'].includes(SLIDES[i].type) ? 0 : .92;
   $('#pager').textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
   $('#track').style.width = ((i+1)/slides.length*100) + '%';
   if (i > 0) $('#hint').style.opacity = 0;
@@ -1112,6 +1125,12 @@ addEventListener('keydown', e => {
 addEventListener('click', e => { if (e.target.closest('#navbtns')) return; show(cur + (e.clientX > innerWidth/4 ? 1 : -1)); });
 $('#prev').addEventListener('click', () => show(cur - 1));
 $('#next').addEventListener('click', () => show(cur + 1));
+const fsBtn = $('#fs'); fsBtn.hidden = !document.fullscreenEnabled;
+fsBtn.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+// 모바일: 좌우로 밀어서 넘기기
+let touch0 = null;
+addEventListener('touchstart', e => { touch0 = e.touches[0]; }, {passive:true});
+addEventListener('touchend', e => { if (!touch0) return; const t = e.changedTouches[0], dx = t.clientX - touch0.clientX; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(t.clientY - touch0.clientY)) show(cur + (dx < 0 ? 1 : -1)); touch0 = null; }, {passive:true});
 let idle; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2000); });
 
 const start = parseInt(location.hash.slice(1), 10);

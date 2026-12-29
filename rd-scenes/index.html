@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rich Divine | 2027 전략미팅</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Orbit;src:url(michroma.ttf)}
+@font-face{font-family:RD;src:url(type.woff2);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#010614;color:#f4f7ff;font-family:RD,sans-serif;user-select:none;overflow:hidden;--tone:#ff974a}
+main{position:fixed;inset:0;isolation:isolate;touch-action:manipulation}
+#sky,#haze,#tracks,#planet,#spark,#hit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{background:center/cover url(sky.webp);inset:-7%;width:114%;height:114%;will-change:transform}
+#haze{background:linear-gradient(90deg,#010412ef,#010615c9 27%,#0106142b 65%,transparent),linear-gradient(#01041255,transparent 44%,#00031469);transition:opacity 1s}
+.brand{position:absolute;top:5.1%;left:3.6%;width:clamp(138px,10.7vw,260px)}
+#system,.brand,article{transition:opacity .68s,transform .92s cubic-bezier(.2,.72,.23,1)}
+#system{position:absolute;inset:0;transform-origin:70% 50%}
+article{position:absolute;left:7%;top:50%;transform:translateY(-50%);pointer-events:none}
+h1{font-size:4.38vw;line-height:1.15;letter-spacing:-.055em;font-weight:830;margin:0}
+p{margin:2.65vw 0 0;display:flex;align-items:center;font-weight:620;font-size:1.84vw;letter-spacing:-.038em;color:#e6ebfa}
+p:before{content:"";height:1.14em;width:.15em;background:var(--tone);border-radius:2px;margin-right:.72em;box-shadow:0 0 15px color-mix(in srgb,var(--tone) 36%,transparent)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:1px solid #ffca82;outline-offset:3px}
+#hit button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:auto}
+#lucky{position:absolute;inset:0;text-align:center;visibility:hidden;opacity:0;transform:translateY(4%) scale(.94);transition:opacity .66s,transform 1s,visibility 0s .7s;pointer-events:none}
+.lucky #system,.lucky .brand,.lucky article{opacity:0}
+.lucky #system{transform:scale(.65)}
+.lucky #haze{opacity:.35}
+.lucky #lucky{opacity:1;visibility:visible;transform:none;transition-delay:.24s;pointer-events:auto}
+#parcel{width:min(59vh,74vw);aspect-ratio:1;position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#488fff30,transparent);border-radius:50%}
+#parcel img,#parcel canvas{position:absolute;inset:0;width:100%;height:100%}
+#parcel.live img{display:none}
+#lucky h2{font:400 min(7.35vw,13.5vh)/1.2 Orbit,sans-serif;letter-spacing:.05em;margin:0;position:absolute;top:64%;width:100%;white-space:nowrap;text-shadow:0 2px 38px #3a86f344}
+#beam{position:absolute;width:56%;left:22%;height:1px;top:82%;background:linear-gradient(90deg,transparent,#b7d6ff,transparent)}
+#beam:after{content:"";position:absolute;top:50%;left:50%;width:5px;height:5px;border-radius:50%;transform:translate(-50%,-50%);background:white;box-shadow:0 0 6px 2px white,0 0 20px 8px #88beff}
+#lucky>img{width:min(16vw,27vh);position:absolute;top:87%;left:50%;transform:translateX(-50%)}
+nav{position:absolute;left:50%;bottom:2.1vh;transform:translateX(-50%);display:flex;align-items:center;transition:opacity .4s}
+nav button,#full{display:grid;place-items:center;min-width:42px;height:42px;color:#a9bcd7}
+nav button:hover,#full:hover{color:white}
+nav button:disabled{opacity:.26;cursor:default}
+nav svg,#full svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round}
+nav .point{min-width:27px}
+.point:after{content:"";width:5px;height:5px;border-radius:50%;background:#6d8098}
+.point[aria-current=true]:after{background:var(--tone);box-shadow:0 0 10px var(--tone);width:8px;height:8px}
+#gift[aria-current=true]{color:#ffce78}
+#number{position:absolute;right:3.4%;bottom:calc(2.1vh + 14px);font:11px Orbit,sans-serif;letter-spacing:.18em;color:#9eacc4}
+#full{position:absolute;right:2.8%;top:3.6%;transition:opacity .4s}
+#full[hidden]{display:none}
+.idle nav:not(:focus-within),.idle #full:not(:focus-visible),.lucky.idle #number{opacity:0}
+nav:hover{opacity:1!important}
+@media(max-aspect-ratio:1/1){
+.brand{top:4%;left:6%;width:32vw}article{left:7%;top:23%}h1{font-size:8.8vw}p{font-size:4.25vw;margin-top:4vw}
+#haze{background:linear-gradient(#010518bd 15%,#01051536 65%,#01061a77)}
+#lucky h2{font-size:8.15vw;top:61%}#parcel{top:38%;width:min(88vw,48vh)}
+#beam{top:70%;width:78%;left:11%}#lucky>img{top:75%;width:37vw}
+#number{font-size:9px;right:4%}nav{left:4%;transform:none}#full{top:2%}
+}
+@media(max-height:540px) and (orientation:landscape){.lucky nav{left:3%;transform:none}nav{bottom:0}#number{bottom:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main>
+<div id="sky"></div><div id="haze"></div>
+<div id="system"><canvas id="tracks"></canvas><canvas id="planet"></canvas><div id="hit"></div></div>
+<img src="logo.png" alt="Rich Divine" class="brand">
+<article aria-live="polite"><h1>CEO 전략발표</h1><p>여종주 대표</p></article>
+<div id="lucky"><div id="parcel" aria-hidden="true"><img src="earth-gift.webp" alt=""><canvas id="box"></canvas></div><h2>LUCKY DRAW</h2><div id="beam"></div><img src="logo.png" alt="Rich Divine"></div>
+<canvas id="spark"></canvas>
+<nav aria-label="간지 선택">
+<button id="prev" aria-label="이전 장"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="point" aria-label="CEO 전략발표"></button><button class="point" aria-label="SCAN"></button><button class="point" aria-label="TERRAFORM"></button><button class="point" aria-label="NEW WORLD"></button>
+<button id="gift" aria-label="럭키드로우"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 6.5h20V11H2zM12 7v14M12 6C4 8 4 1 8 2Q11 2 12 6Q13 2 16 2C20 1 20 8 12 6Z"/></svg></button>
+<button id="next" aria-label="다음 장"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<div id="number"></div><button id="full" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</main>
+<script src="../textures.js"></script><script src="gift-tex.js"></script><script src="present.js"></script>
+<script id="fragment" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2 size, center;
+uniform float radius, time, cool, scan, sweep, sea, green, lightAngle, network, distanceToEye;
+uniform float focus;
+uniform mat3 basis;
+uniform sampler2D terrain, vapor;
+out vec4 pixel;
+const float PI=3.14159265;
+float sat(float x){return clamp(x,0.,1.);}
+vec2 globe(vec3 v){return vec2(atan(v.x,v.z)*(.5/PI),.5-asin(clamp(v.y,-1.,1.))/PI);}
+float grid(float x){
+ return 1.-smoothstep(.0,max(.0005,fwidth(x)*1.05),abs(fract(x+.5)-.5));
+}
+float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
+void main(){
+ vec2 xy=(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-center)*vec2(1,-1)/radius;
+ float r=length(xy),edge=r-1.,aa=1./radius;
+ vec3 sun=normalize(vec3(cos(lightAngle),sin(lightAngle),mix(.17,.65,sea)));
+ vec3 tint=mix(vec3(1.,.295,.065),vec3(.08,.58,1.),cool);
+ float hot=pow(sat(dot(normalize(xy+1e-6),normalize(sun.xy))),4.);
+ if(edge>=.115){pixel=vec4(0.);return;}
+ if(edge>aa){
+  float glow=(.83*exp(-edge*92.)+.29*exp(-edge*18.)+.075*exp(-edge*5.))*(.25+hot*.83);
+  float alpha=min(.84,glow)*(.4+.6*focus)*(1.-smoothstep(.038,.11,edge));
+  pixel=vec4(min(tint*1.14,vec3(1.))*alpha,alpha);return;
+ }
+ // Ray intersection with a unit sphere, in an off-axis perspective frustum.
+ float D=distanceToEye;
+ vec3 ray=normalize(vec3(xy,-sqrt(D*D-1.)));
+ float chord=sqrt(max(0.,1.-D*D*dot(ray.xy,ray.xy)));
+ vec3 N=normalize(vec3(0,0,D)+ray*(-ray.z*D-chord));
+ vec3 world=basis*N;
+ vec2 uv=globe(world);
+ vec2 gx=fract(dFdx(uv)+.5)-.5,gy=fract(dFdy(uv)+.5)-.5;
+ vec3 map=textureGrad(terrain,uv,gx*mix(3.2,.78,focus),gy*mix(3.2,.78,focus)).rgb;
+ float height=map.r, vein=map.g*map.g, rock=map.b;
+ float wet=smoothstep(.12,.89,sea);
+ float coast=mix(.04,.522,wet);
+ float channel=smoothstep(.18,.6,sea)*smoothstep(.14,.48,vein);
+ float water=max(channel,1.-smoothstep(coast-.004,coast+.006,height));
+ float shade=dot(N,sun);
+ float daylight=smoothstep(-.24,.32,shade);
+ float h=(height*.67+rock*.095-vein*.08)*(1.-water*.9)+water*coast*.60;
+ vec2 slope=vec2(dFdx(h),dFdy(h))*min(radius*.035,17.);
+ vec3 normal=normalize(N-(vec3(slope,0.)-N*dot(slope,N.xy))*.72);
+ float direct=max(0.,dot(normal,sun));
+ float diffuse=(.045+.25*daylight+.88*direct*daylight);
+ // Fine mineral grain from a second sampling scale of the same noise field
+ float grit=textureGrad(terrain,uv*5.0,gx*5.,gy*5.).b-.5;
+ float rough=.47+rock*.95+grit*.27;
+ vec3 basalt=mix(vec3(.055,.052,.063),vec3(.56,.52,.49),sat(height*.73+rock*.4));
+ vec3 col=basalt*diffuse*rough*vec3(1.08,.96,.93);
+ float pulse=.85+.12*sin(time*2.+height*31.+rock*6.);
+ float fire=vein*pulse*(1.-.86*cool)*(1.-smoothstep(.01,.55,sea+height*.13));
+ col+=vec3(1.65,.28,.028)*pow(fire,.79)+vec3(1.3,.88,.22)*smoothstep(.36,.85,fire);
+ // Cirrus and its displaced shadow follow an independent orbital layer.
+ vec3 air=normalize(N-ray*(.012/max(chord,.18)));
+ vec2 wind=vec2(time*.00095,0);
+ vec2 cUV=globe(basis*air)+wind;
+ vec2 cx=fract(dFdx(cUV)+.5)-.5,cy=fract(dFdy(cUV)+.5)-.5;
+ float clouds=textureGrad(vapor,cUV,cx,cy).r;
+ float shadow=textureGrad(vapor,cUV+vec2(.003,.001),cx,cy).r;
+ float frost=smoothstep(.73,.93,abs(world.y)+rock*.085);
+ if(sea>0.){
+  float plants=smoothstep(.04,.63,green*1.28+rock*.27-(height-.43)*1.73);
+  vec3 soil=mix(vec3(.63,.49,.32),mix(vec3(.038,.28,.135),vec3(.48,.73,.195),rock),plants);
+  soil=mix(soil,vec3(.91,.92,.90),smoothstep(.71,.85,height+rock*.065)*green);
+  vec3 ocean=mix(vec3(.005,.055,.16),vec3(.024,.28,.48),smoothstep(.18,.55,height));
+  ocean+=vec3(.04,.46,.39)*exp(-abs(coast-height)*68.)+vec3(0,.19,.22)*channel;
+  float shine=pow(sat(dot(N,normalize(sun-ray))),65.);
+  ocean+=vec3(1.,.87,.59)*shine*(.59+rock*.22);
+  vec3 earth=mix(soil*rough*diffuse,ocean*(.085+daylight*.32+max(shade,0.)*.95),water);
+  earth=mix(earth,vec3(.9,.98,1.)*diffuse,frost*green);
+  float city=smoothstep(.54,.86,rock+grit*.69)*exp(-abs(height-.56)*21.)*(1.-water);
+  earth+=vec3(1.,.61,.22)*city*(1.-daylight)*2.1*network;
+  col=mix(col,earth,smoothstep(.0,.58,sea));
+ }
+ float wisp=textureGrad(vapor,cUV*2.6-wind,cx*2.6,cy*2.6).r;
+ clouds=sat(clouds*(.81+.32*wisp)+wisp*.085);
+ float cloudPower=.10+.84*green;
+ col*=1.-shadow*.57*cloudPower;
+ col=mix(col,vec3(.98,.99,1.)*(.045+daylight*.35+max(shade,0.)*.83)*(.86+.27*(clouds-shadow)),clouds*cloudPower);
+ if(scan>0.){
+  float g=max(grid(uv.x*32.),grid(uv.y*16.));
+  float a=world.y-sweep;
+  float read=smoothstep(-.04,.04,a);
+  col=mix(col,vec3(.025,.21,.44)*(.32+diffuse*rough*1.7)+vec3(.024,.12,.20)*sin(height*145.),scan*(.62+.33*read));
+  col+=scan*vec3(.08,.74,1.)*(g*(.16+.35*read)+exp(-abs(a)*18.)*.34+exp(-abs(a)*220.)*2.3);
+ }
+ float glowField=textureLod(terrain,uv,4.).g;
+ col+=vec3(.61,.084,.005)*glowField*glowField*(1.-cool);
+ col*=.52+.48*smoothstep(-.92,.16,shade);
+ float dots=smoothstep(.01,.195,sea)*(1.-smoothstep(.2,.69,sea));
+ vec2 cell=fract(uv*vec2(300.,150.))-.5;
+ col=mix(col,col*.29+vec3(.18,.85,1.)*(1.-smoothstep(.1,.32,length(cell)))*(.42+daylight),dots*.87);
+ float rim=pow(1.-chord,3.);
+ col+=tint*(rim*(.32+1.4*daylight)*mix(.46,1.,cool)+(.04+.12*sea)*daylight*pow(1.-chord,1.3));
+ col+=vec3(1.,.95,.87)*hot*pow(1.-chord,9.)*.54;
+ col+=vec3(.006,.009,.017)+(rand(gl_FragCoord.xy)-.5)*.012;
+ float aurora=exp(-abs(abs(world.y)-.823-.027*sin(uv.x*45.+time*.39)-.014*sin(uv.x*69.))*58.);
+ col+=network*aurora*(1.-daylight)*vec3(.018,.47,.33)*(.56+.4*sin(uv.x*380.+time));
+ pixel=vec4(clamp(col,0.,1.)*(.46+.54*focus),1.);
+}
+</script><script>
+const $=s=>document.querySelector(s);
+let W,H,dirty=true,moving=false;
+function smooth(n){n=Math.min(1,Math.max(0,n));return n*n*(3-2*n)}
+const clamp=x=>Math.max(0,Math.min(1,x)),step=(a,b,t)=>smooth((t-a)/(b-a)),lerp=(a,b,t)=>a+(b-a)*t;
+const PI=Math.PI,TAU=2*PI,{sin,cos,sqrt,pow,max,min,abs}=Math;
+const onCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const maps=(window.TEX?[TEX.map,TEX.vapor]:['map.webp','vapor.webp']).map(src=>Object.assign(new Image(),{fetchPriority:'high',src}));   // 발표 파일의 textures.js 재사용 (file://에서도 WebGL 동작)
+let surface=$('#planet'),paint=null;
+function gpu(){
+ const gl=surface.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,preserveDrawingBuffer:false});
+ if(!gl)throw Error('No WebGL2');
+ const pg=gl.createProgram();
+ function attach(type,src){
+  const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(pg,sh)
+ }
+ attach(gl.VERTEX_SHADER,`#version 300 es
+ void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`);
+ attach(gl.FRAGMENT_SHADER,$('#fragment').textContent);
+ gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));gl.useProgram(pg);
+ const u={};
+ for(let i=0;i<gl.getProgramParameter(pg,gl.ACTIVE_UNIFORMS);i++){
+  const {name}=gl.getActiveUniform(pg,i);u[name]=gl.getUniformLocation(pg,name)
+ }
+ maps.forEach((im,i)=>{
+  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.uniform1i(i?u.vapor:u.terrain,i)
+ })
+ surface.addEventListener('webglcontextlost',ev=>{ev.preventDefault();fallback()},{once:true});
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ return (list,scale)=>{
+  let w=Math.round(W*scale),h=Math.round(H*scale);
+  if(surface.width!=w||surface.height!=h){surface.width=w;surface.height=h;gl.viewport(0,0,w,h)}
+  gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);
+  for(const v of list){
+  const R=v.r*scale*1.12;
+  gl.scissor(Math.floor(v.x*scale-R),Math.floor(h-v.y*scale-R),Math.ceil(2*R+2),Math.ceil(2*R+2));
+  gl.uniform1f(u.focus,v.focus);
+  gl.uniform2f(u.size,w,h);gl.uniform2f(u.center,v.x*scale,v.y*scale);gl.uniform1f(u.radius,v.r*scale);
+  gl.uniformMatrix3fv(u.basis,false,v.basis);
+  for(let k of ['time','cool','scan','sweep','sea','green','lightAngle','network','distanceToEye'])gl.uniform1f(u[k],v[k]);
+  gl.drawArrays(gl.TRIANGLES,0,3)
+  }
+ }
+}
+const slides=[
+ ['CEO 전략발표','여종주 대표','#ff9846'],
+ ['SCAN','리치디바인이 위기의 실체를 읽습니다','#5abaff'],
+ ['TERRAFORM','적응이 아니라, 환경을 바꿉니다','#56e6d9'],
+ ['NEW WORLD','위기의 행성을 기회의 행성으로','#9de6ac'],
+ ['LUCKY DRAW','','#ffd174']];
+const motion=matchMedia('(prefers-reduced-motion:reduce)'),tracks=$('#tracks').getContext('2d'),dust=$('#spark').getContext('2d'),dots=[...document.querySelectorAll('.point,#gift')];
+let page=location.hash==='#lucky'?4:0,frameId=0,clock=0,from=0,to=0,phase=0,elapsed=2,last=0,scale,phone,unit,X,Y,gift=null,idle;
+const hit=slides.slice(0,4).map(([name],i)=>{
+ const b=document.createElement('button');b.ariaLabel=name+' 보기';b.onclick=()=>go(i);$('#hit').append(b);return b
+});
+let seed=578;
+const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const particles=Array.from({length:186},()=>[random(),random(),random(),random()]);
+const positions=[[0,0,1],[-.54,-1.58,.374],[1.685,.235,.35],[-.12,1.71,.418]];
+function resize(){
+ W=innerWidth;H=innerHeight;phone=W<=H;scale=min(devicePixelRatio,2,sqrt(3600000/W/H));
+ unit=phone?min(.158*W,.128*H):min(.121*W,.20*H);
+ X=W*(phone?.436:.68);Y=H*(phone?.635:.5);
+ for(const g of [tracks,dust]){
+  g.canvas.width=W*scale;g.canvas.height=H*scale;g.setTransform(scale,0,0,scale,0,0)
+ }
+ dirty=true
+}
+function body(i){
+ let s=(i-phase%4+4)%4,j=Math.floor(s),u=s-j;
+ function spline(k){
+  const a=positions[(j+3)%4][k],b=positions[j][k],c=positions[(j+1)%4][k],d=positions[(j+2)%4][k];
+  return b+.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a)))
+ }
+ let f=step(.41,1,spline(2)),arc=sin(PI*u);
+ let px=spline(0)+arc*(j===0?-.33:j===3?-.33:.11),py=spline(1);
+ const angle=.047*sin(clock*.29)+.16*arc;
+ let x=X+unit*(px*cos(angle)-py*sin(angle)+.04*sin(clock*.21+i*1.5)),y=Y+unit*(px*sin(angle)+py*cos(angle)+.033*sin(clock*.38+i));
+ let r=unit*lerp(positions[j][2],positions[(j+1)%4][2],smooth(u))*(1-.19*arc+.022*sin(clock*.52+i));
+ const phi=clock*(.052+i*.008)+i*.93+phase*.44,lat=.19+.26*sin(phi*.7),a=cos(phi),b=sin(phi),c=cos(lat),d=sin(lat);
+ const basis=[a,0,-b,-b*d,c,-a*d,b*c,d,a*c];
+ Object.assign(hit[i].style,{left:x+'px',top:y+'px',width:2*r+'px',height:2*r+'px',zIndex:String(Math.round(r))});
+ return {i,x,y,r,focus:f,basis,time:clock,cool:i?1:0,sea:[0,0,.54,1][i],green:[0,0,.32,1][i],scan:i===1?1:0,sweep:.92*sin(clock*.88),network:i===3?1:0,lightAngle:1.13+.32*sin(clock*.23+i),distanceToEye:5.4-f*2.1}
+}
+function glow(g,x,y,r,c,a){
+ let l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,c);l.addColorStop(1,'transparent');g.globalAlpha=a;g.fillStyle=l;g.fillRect(x-r,y-r,2*r,2*r);g.globalAlpha=1
+}
+function orbit(){
+ const list=[0,1,2,3].map(body),g=tracks;g.clearRect(0,0,W,H);
+ for(const a of list)for(const b of list){
+  if(a.i>=b.i)continue;
+  const k=.965*Math.hypot(a.x-b.x,a.y-b.y)/(a.r+b.r);
+  if(k<1){a.r*=k;b.r*=k}
+ }
+ for(let v of list){
+  const {x,y,r,i}=v,n=list[(i+1)%4],dx=n.x-x,dy=n.y-y;
+  glow(g,x,y,r*1.41,slides[i][2],.12+.24*v.focus);
+  let controlX=x+dx*.5+dy*.107,controlY=y+dy*.5-dx*.107;
+  g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(controlX,controlY,n.x,n.y);
+  g.strokeStyle='#eabc7369';g.lineWidth=.92;g.stroke();
+  let t=(clock*.114+i*.22+.77)%1;
+  function point(k){return [lerp(x,n.x,k)+2*k*(1-k)*dy*.107,lerp(y,n.y,k)-2*k*(1-k)*dx*.107]}
+  for(let k=0;k<16;k++){
+   let [xx,yy]=point(t-k*.004);glow(g,xx,yy,max(1.5,unit*.014),'#ffde94',1-k/16)
+  }
+  let [xx,yy]=point(t);glow(g,xx,yy,unit*.085,'#ffae47',.85);glow(g,xx,yy,unit*.024,'#fffbea',1)
+ }
+ let front=list.slice().sort((a,b)=>a.r-b.r);
+ if(paint)paint(front,scale);
+ const v=front[3];
+ for(let [a,b,c,d] of particles){
+  const t=a*TAU+clock*.043,rad=v.r*(1.12+b*.52),x=v.x+cos(t)*rad,y=v.y+sin(t)*rad*.85-cos(t)*rad*.38;
+  if((x-v.x)**2+(y-v.y)**2<v.r**2)continue;
+  g.globalAlpha=.1+.58*d;g.fillStyle=c>.79?'#ffe0aa':slides[v.i][2];g.beginPath();g.arc(x,y,.35+c**6*1.35,0,TAU);g.fill()
+ }g.globalAlpha=1
+}
+function fallback(){
+ let cv=onCanvas(1,1);cv.id='planet';surface.replaceWith(cv);surface=cv;
+ let ctx=cv.getContext('2d'),images=hit.map((_,i)=>Object.assign(new Image(),{src:'globe'+i+'.webp',onload:()=>dirty=true}));
+ paint=list=>{
+  if(cv.width!==Math.round(W*scale)||cv.height!==Math.round(H*scale)){cv.width=Math.round(W*scale);cv.height=Math.round(H*scale)}
+  ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,W,H);
+  for(let {x,y,r,i,focus} of list){
+   if(!images[i].naturalWidth)continue;
+   ctx.save();ctx.translate(x,y);ctx.rotate(.09*sin(clock*.19+i));ctx.globalAlpha=.55+.45*focus;
+   ctx.drawImage(images[i],-r*1.125,-r*1.125,r*2.25,r*2.25);ctx.restore()
+  }
+ }
+}
+function lucky(dt){
+ const g=dust,mid=H*.36,r=$('#parcel').offsetWidth;
+ if(gift)gift(clock,1-step(0,1.72,elapsed));
+ for(let [a,b,c,d] of particles){
+  if(c<.62)continue;
+  let t=clock*.36+a*TAU,h=.26+b*.44;
+  let x=W*.5+cos(t)*r*h,y=mid+sin(t)*r*h*.72;
+  const alpha=.55+.44*sin(t*3+d*5);
+  glow(g,x,y,2+d*9,'#ffc162',alpha*.6);glow(g,x,y,1.2+d*2.1,'#fff8c8',alpha)
+ }
+}
+function loop(now){
+ requestAnimationFrame(loop);
+ if(document.hidden||!dirty&&(motion.matches||now-last<15))return;
+ const dt=min(.08,(now-last)*.001);last=now;
+ if(!motion.matches)clock+=dt;
+ elapsed=motion.matches?3:elapsed+dt;
+ phase=lerp(from,to,step(0,1.93,elapsed));
+ $('#sky').style.transform='translate3d('+(-1.13*phase+sin(clock*.08))+'%, '+cos(clock*.11)+'%,0) rotate('+(sin(clock*.09)*.8)+'deg)';
+ dust.clearRect(0,0,W,H);
+ if(page!==4||elapsed<.72)orbit();
+ if(page===4)lucky(dt);
+ dirty=false
+}
+function wake(){
+ document.body.classList.remove('idle');clearTimeout(idle);
+ idle=setTimeout(()=>document.body.classList.add('idle'),3200)
+}
+function go(i,first=false){
+ if(i<0||i>4||(!first&&page===i))return;
+ const prior=page;page=i;elapsed=0;from=phase;to=i===4?phase:i;
+ if(prior===4&&i!==4)from=i+.28;
+ if(!first)try{history.replaceState(null,'',i===4?'#lucky':'#chapter-'+(i+1))}catch{}
+ if(document.activeElement?.closest('nav')&&document.activeElement.matches(':not(:focus-visible)'))document.activeElement.blur();
+ document.body.classList.toggle('lucky',i===4);
+ document.body.style.setProperty('--tone',slides[i][2]);
+ $('#system').inert=i===4;$('#lucky').inert=i!==4;
+ $('h1').textContent=slides[i][0];$('p').textContent=slides[i][1];
+ if(!motion.matches&&i!==4){
+  for(let [j,el] of [$('h1'),$('p')].entries())el.animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],{duration:740,delay:(first?80:510)+j*135,fill:'backwards',easing:'ease-out'})
+ }
+ dots.forEach((b,k)=>b.setAttribute('aria-current',String(i===k)));
+ $('#prev').disabled=i===0;$('#next').disabled=i===4;
+ $('#number').textContent='0'+(i+1)+' / 05';
+
+ dirty=true;wake()
+}
+dots.forEach((b,i)=>b.onclick=()=>go(i));$('#prev').onclick=()=>go(page-1);$('#next').onclick=()=>go(page+1);
+const full=$('#full');full.hidden=!document.fullscreenEnabled;
+full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onfullscreenchange=()=>{full.ariaLabel=document.fullscreenElement?'전체 화면 종료':'전체 화면';wake()};
+addEventListener('keydown',e=>{
+ if(embedded)return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(['ArrowLeft','PageUp','ArrowRight','PageDown','Home','End'].includes(e.key)){
+  e.preventDefault();go(e.key==='Home'?0:e.key==='End'?4:page+(['ArrowLeft','PageUp'].includes(e.key)?-1:1))
+ }
+ if(e.key===' '&&!e.target.closest('button')){e.preventDefault();if(page<4)go(page+1)}
+ if(e.key.toLowerCase()==='f'&&!full.hidden)full.click();
+ if(/^[1-5]$/.test(e.key))go(+e.key-1);
+});
+let touch;
+addEventListener('touchstart',e=>touch=e.touches[0],{passive:true});
+addEventListener('touchend',e=>{if(!touch)return;let a=e.changedTouches[0],dx=a.clientX-touch.clientX;if(abs(dx)>45&&abs(dx)>abs(a.clientY-touch.clientY))go(page+(dx<0?1:-1));touch=null},{passive:true});
+addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
+addEventListener('resize',resize);motion.onchange=()=>dirty=true;
+// ---- 발표 파일 연동 (부모 창 → {scene:0~4, title, sub}) ----
+const embedded=window.parent!==window;
+if(embedded){document.querySelectorAll('nav,#number,#full').forEach(el=>el.style.display='none');document.body.classList.add('embed')}
+addEventListener('message',e=>{
+ const d=e.data||{};if(typeof d.scene!=='number')return;
+ const same=page===d.scene;
+ if(!same)go(d.scene);
+ if(d.scene<4){
+  $('h1').innerHTML=d.title||slides[d.scene][0];$('p').textContent=d.sub||'';
+  if(same&&!motion.matches)for(let [j,el] of [$('h1'),$('p')].entries())el.animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],{duration:740,delay:80+j*135,fill:'backwards',easing:'ease-out'});
+ }
+});
+if(embedded)addEventListener('keydown',e=>parent.postMessage({key:e.key},'*'),true);
+resize();go(/^#chapter-[1-4]$/.test(location.hash)?+location.hash.slice(-1)-1:page,true);
+requestAnimationFrame(loop);
+Promise.all(maps.map(m=>m.decode())).then(()=>{paint=gpu();dirty=true}).catch(()=>{fallback();dirty=true});
+Promise.resolve(window.RDPresent||Promise.reject()).then(m=>{
+ const draw=m.start($('#box'));
+ gift=(...params)=>{try{$('#parcel').classList.toggle('live',draw(...params))}catch{gift=null;$('#parcel').classList.remove('live')}};
+ dirty=true
+}).catch(()=>{});
+</script></body></html>
