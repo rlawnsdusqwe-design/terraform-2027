@@ -199,6 +199,8 @@ body.idle .navbtns{opacity:0}
 
 /* =================== 내용 장표 (템플릿) =================== */
 .cs{padding:150px 210px 120px;background:#000}
+.s-video{background:#000}
+.s-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .cs .chd{position:relative}
 .crumb{display:flex;align-items:center;gap:16px;font-size:26px;font-weight:600;color:var(--ink-2)}
 .crumb::before{content:"";width:5px;height:26px;border-radius:3px;background:var(--blue)}
@@ -630,6 +632,7 @@ const SLIDES = [
   CONTENT('마무리', '여종주 대표'),
   {type:'lucky', label:'클로징', gift:4.15},
   {type:'closing', planet:{p:4.2, x:.5, y:1.78, r:1.0}},
+  {type:'video', src:'media/snl-promo.mp4'},   // 마지막: SNL 홍보 영상 (20:9)
 
   /* ===== 템플릿 모음: 아래 장표를 복사해 각 세션의 CONTENT 자리에 넣어 쓰세요 ===== */
   {type:'tcover'},
@@ -768,6 +771,7 @@ function html(s, i){
     case 'break': return `<section class="slide s-break">
       <h2 class="mich in" style="--d:.3s">BREAK TIME</h2>
     </section>`;
+    case 'video': return `<section class="slide s-video"><video src="${s.src}" preload="auto" playsinline></video></section>`;
     case 'closing': return `<section class="slide s-title" style="padding-top:250px">
       ${TITLE_IMGS}
       <p class="lede in" style="--d:2s">함께해 주셔서 감사합니다</p>
@@ -1095,7 +1099,7 @@ function syncScene(i){
 rd.addEventListener('load', () => { rdReady = true; if (rdWant) rd.contentWindow.postMessage(rdWant, '*'); });
 addEventListener('message', e => { if (e.source === rd.contentWindow && e.data && e.data.key) dispatchEvent(new KeyboardEvent('keydown', {key:e.data.key})); });
 
-const CONTENT_TYPES = ['blank','tcover','t-bullets','t-kpi','t-bar','t-line','t-table','t-compare','t-image','t-timeline'];
+const CONTENT_TYPES = ['video','blank','tcover','t-bullets','t-kpi','t-bar','t-line','t-table','t-compare','t-image','t-timeline'];
 
 function countUp(el){
   const to = +el.dataset.count, dec = String(to).includes('.') ? 1 : 0, t0 = performance.now() + (+el.dataset.delay || 0), dur = 1600;
@@ -1112,11 +1116,13 @@ function show(i){
   cur = i; enteredAt = performance.now();
   showOrbit(i);
   syncScene(i);
+  slides.forEach((el, k) => { const v = el.querySelector('video'); if (!v) return;            // 영상: 들어오면 처음부터 재생, 나가면 정지
+    if (k === i){ v.currentTime = 0; v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); } else { v.pause(); } });
   const gs = s.querySelector('.giftslot'); if (gs) gs.appendChild(giftCanvas);
   $('#space').style.visibility = CONTENT_TYPES.includes(SLIDES[i].type) ? 'hidden' : 'visible';   // 내용 장표는 완전한 검정
   $('#navno').textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
   $('#scrim').style.opacity = SLIDES[i].type === 'sec' ? 1 : 0;
-  $('.logo').style.opacity = ['cover','title','closing','lucky','sec','tcover'].includes(SLIDES[i].type) ? 0 : .92;
+  $('.logo').style.opacity = ['cover','title','closing','lucky','sec','tcover','video'].includes(SLIDES[i].type) ? 0 : .92;
   $('#pager').textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
   $('#track').style.width = ((i+1)/slides.length*100) + '%';
   if (i > 0) $('#hint').style.opacity = 0;
